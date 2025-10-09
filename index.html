@@ -1,0 +1,3974 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>職場不法侵害風險評估問卷</title>
+  
+  <!-- 添加 SQL.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/sql.js@1.8.0/dist/sql-wasm.js"></script>
+  
+  <style>
+    /* 基礎樣式重置 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* 主體樣式 */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft JhengHei', 'PingFang SC', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      line-height: 1.6;
+    }
+
+    /* 容器樣式 */
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    /* 標題樣式 */
+    h1 {
+      background: linear-gradient(135deg, #2c3e50, #3498db);
+      color: white;
+      text-align: center;
+      padding: 30px 20px;
+      margin: 0;
+      font-size: 1.8rem;
+      font-weight: 600;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    /* 頁面內容區域 */
+    .form-content {
+      padding: 30px;
+    }
+
+    /* 頁面顯示控制 */
+    .page {
+      display: none;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    .active-page {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 問題組樣式 */
+    .question-group {
+      background: #fafbfc;
+      border: 2px solid #e9ecef;
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 25px;
+      transition: all 0.3s ease;
+    }
+
+    .question-group:hover {
+      border-color: #3498db;
+      box-shadow: 0 8px 25px rgba(52, 152, 219, 0.15);
+    }
+
+    .question-group h2 {
+      color: #2c3e50;
+      margin-bottom: 15px;
+      font-size: 1.4rem;
+      font-weight: 600;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #3498db;
+      display: inline-block;
+    }
+
+    .question-group p {
+      margin: 15px 0;
+      font-size: 1.05rem;
+      color: #2c3e50;
+      line-height: 1.7;
+    }
+
+    /* 輸入框樣式 */
+    input[type="text"], 
+    input[type="date"], 
+    input[type="number"] {
+      padding: 12px 15px;
+      margin-left: 8px;
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: white;
+      min-width: 200px;
+    }
+
+    input[type="text"]:focus, 
+    input[type="date"]:focus, 
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+      transform: translateY(-1px);
+    }
+
+    /* 適用性選項樣式 */
+    .applicability-options {
+      background: linear-gradient(135deg, #e8f8f5, #d1f2eb);
+      padding: 20px;
+      margin: 20px 0;
+      border: 3px solid #27ae60;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(39, 174, 96, 0.15);
+    }
+
+    .applicability-options label {
+      margin: 0 20px;
+      font-weight: 600;
+      color: #27ae60;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      padding: 8px 15px;
+      border-radius: 6px;
+    }
+
+    .applicability-options label:hover {
+      background: rgba(39, 174, 96, 0.1);
+    }
+
+    /* 選項樣式 */
+    .options {
+      margin: 20px 0;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+
+    .options label {
+      margin-right: 25px;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: #495057;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      padding: 8px 12px;
+      border-radius: 6px;
+    }
+
+    .options label:hover {
+      background: rgba(52, 152, 219, 0.1);
+      color: #3498db;
+    }
+
+    /* 單選框和複選框樣式 */
+    input[type="radio"], 
+    input[type="checkbox"] {
+      margin-right: 8px;
+      transform: scale(1.2);
+      accent-color: #3498db;
+    }
+
+    /* 詳細信息區域 */
+    .details {
+      margin-top: 20px;
+      padding: 20px;
+      border: 2px dashed #95a5a6;
+      background: linear-gradient(135deg, #fdfefe, #f4f6f7);
+      border-radius: 10px;
+      animation: slideDown 0.3s ease-out;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; max-height: 0; }
+      to { opacity: 1; max-height: 1000px; }
+    }
+
+    .details p {
+      margin: 12px 0;
+      font-size: 1rem;
+    }
+
+    .details strong {
+      color: #2c3e50;
+      font-size: 1.05rem;
+    }
+
+    .details em {
+      color: #7f8c8d;
+      font-weight: 600;
+    }
+
+    /* 頁面計數器 */
+    #page-counter {
+      text-align: center;
+      margin: 20px 0;
+      font-weight: 700;
+      color: #2c3e50;
+      font-size: 1.1rem;
+      background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+      padding: 12px 20px;
+      border-radius: 25px;
+      border: 2px solid #dee2e6;
+      display: inline-block;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      min-width: 150px;
+    }
+
+    /* 分頁導航 */
+    .pagination {
+      text-align: center;
+      margin-top: 30px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-top: 2px solid #e9ecef;
+    }
+
+    .pagination button {
+      background: linear-gradient(135deg, #3498db, #2980b9);
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 50px;
+      cursor: pointer;
+      margin: 0 15px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+      min-width: 120px;
+    }
+
+    .pagination button:hover {
+      background: linear-gradient(135deg, #2980b9, #1f618d);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+    }
+
+    .pagination button:active {
+      transform: translateY(0);
+    }
+
+    .pagination button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* 響應式設計 */
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+
+      .container {
+        border-radius: 12px;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+        padding: 20px 15px;
+      }
+
+      .form-content {
+        padding: 20px;
+      }
+
+      .question-group {
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+
+      .question-group h2 {
+        font-size: 1.2rem;
+      }
+
+      input[type="text"], 
+      input[type="date"], 
+      input[type="number"] {
+        min-width: 150px;
+        display: block;
+        margin: 8px 0;
+        width: 100%;
+      }
+
+      .applicability-options label,
+      .options label {
+        display: block;
+        margin: 10px 0;
+      padding: 12px;
+        background: white;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+      }
+
+      .pagination button {
+        margin: 5px;
+        padding: 12px 20px;
+        min-width: 100px;
+      }
+
+      #page-counter {
+        font-size: 1rem;
+        padding: 10px 15px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 1.3rem;
+      }
+
+      .form-content {
+        padding: 15px;
+      }
+
+      .question-group {
+        padding: 15px;
+      }
+
+      .details {
+        padding: 15px;
+      }
+    }
+
+    /* 無障礙性改進 */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* 焦點樣式 */
+    button:focus,
+    input:focus,
+    label:focus {
+      outline: 3px solid #3498db;
+      outline-offset: 2px;
+    }
+
+    /* 加載狀態 */
+    .loading {
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .loading::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 20px;
+      height: 20px;
+      margin: -10px 0 0 -10px;
+      border: 2px solid #3498db;
+      border-radius: 50%;
+      border-top-color: transparent;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* 成功提示樣式 */
+    .success-message {
+      background: linear-gradient(135deg, #d5f4e6, #a8e6cf);
+      color: #27ae60;
+      padding: 15px 20px;
+      border-radius: 8px;
+      margin: 15px 0;
+      border-left: 4px solid #27ae60;
+      font-weight: 600;
+    }
+
+    /* 進度指示器 */
+    .progress-container {
+      background: #e9ecef;
+      height: 6px;
+      border-radius: 3px;
+      overflow: hidden;
+      margin: 15px 0;
+    }
+
+    .progress-bar {
+      background: linear-gradient(135deg, #3498db, #2980b9);
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.5s ease;
+    }
+
+    /* 數據庫管理按鈕樣式 */
+    .db-controls {
+      background: #f8f9fa;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 12px;
+      border: 2px solid #dee2e6;
+      text-align: center;
+    }
+
+    .db-controls h3 {
+      color: #2c3e50;
+      margin-bottom: 15px;
+      font-size: 1.2rem;
+    }
+
+    .db-controls button {
+      background: linear-gradient(135deg, #28a745, #20c997);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 25px;
+      cursor: pointer;
+      margin: 5px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 10px rgba(40, 167, 69, 0.3);
+    }
+
+    .db-controls button:hover {
+      background: linear-gradient(135deg, #20c997, #17a2b8);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+    }
+
+    .db-controls button.danger {
+      background: linear-gradient(135deg, #dc3545, #c82333);
+    }
+
+    .db-controls button.danger:hover {
+      background: linear-gradient(135deg, #c82333, #bd2130);
+    }
+
+    /* 數據展示樣式 */
+    .data-display {
+      background: #f8f9fa;
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 8px;
+      border: 1px solid #dee2e6;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .data-display table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .data-display th,
+    .data-display td {
+      padding: 8px;
+      text-align: left;
+      border-bottom: 1px solid #dee2e6;
+    }
+
+    .data-display th {
+      background: #e9ecef;
+      font-weight: 600;
+      color: #495057;
+    }
+
+    /* 統計信息樣式 */
+    .stats-card {
+      background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 10px;
+      border-left: 4px solid #2196f3;
+    }
+
+    .stats-card h4 {
+      color: #1976d2;
+      margin: 0 0 10px 0;
+      font-size: 1.1rem;
+    }
+
+    .stats-card p {
+      margin: 5px 0;
+      color: #424242;
+    }
+
+    /* 數據庫管理按鈕樣式 */
+    .db-controls {
+      background: #f8f9fa;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 12px;
+      border: 2px solid #dee2e6;
+      text-align: center;
+    }
+
+    .db-controls h3 {
+      color: #2c3e50;
+      margin-bottom: 15px;
+      font-size: 1.2rem;
+    }
+
+    .db-controls button {
+      background: linear-gradient(135deg, #28a745, #20c997);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 25px;
+      cursor: pointer;
+      margin: 5px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 10px rgba(40, 167, 69, 0.3);
+    }
+
+    .db-controls button:hover {
+      background: linear-gradient(135deg, #20c997, #17a2b8);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+    }
+
+    .db-controls button.danger {
+      background: linear-gradient(135deg, #dc3545, #c82333);
+    }
+
+    .db-controls button.danger:hover {
+      background: linear-gradient(135deg, #c82333, #bd2130);
+    }
+
+    /* 數據展示樣式 */
+    .data-display {
+      background: #f8f9fa;
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 8px;
+      border: 1px solid #dee2e6;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .data-display table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .data-display th,
+    .data-display td {
+      padding: 8px;
+      text-align: left;
+      border-bottom: 1px solid #dee2e6;
+    }
+
+    .data-display th {
+      background: #e9ecef;
+      font-weight: 600;
+      color: #495057;
+    }
+
+    /* 統計信息樣式 */
+    .stats-card {
+      background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 10px;
+      border-left: 4px solid #2196f3;
+    }
+
+    .stats-card h4 {
+      color: #1976d2;
+      margin: 0 0 10px 0;
+      font-size: 1.1rem;
+    }
+
+    .stats-card p {
+      margin: 5px 0;
+      color: #424242;
+    }
+  </style>
+  <script>
+    let currentPage = 1;
+    let totalPages = 26;
+    let db = null; // SQLite 數據庫實例
+
+    // 初始化 SQLite 數據庫
+    async function initDatabase() {
+      try {
+        const sqlPromise = initSqlJs({
+          locateFile: file => `https://cdn.jsdelivr.net/npm/sql.js@1.8.0/dist/${file}`
+        });
+        
+        const SQL = await sqlPromise;
+        db = new SQL.Database();
+        
+        // 創建問卷數據表
+        db.run(`
+          CREATE TABLE IF NOT EXISTS survey_responses (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            company TEXT,
+            department TEXT,
+            evaluator TEXT,
+            evaluation_date TEXT,
+            workplace TEXT,
+            reviewer TEXT,
+            review_date TEXT,
+            workplace_type TEXT,
+            num_workers INTEGER,
+            response_data TEXT,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+          )
+        `);
+        
+        // 創建問題回答表
+        db.run(`
+          CREATE TABLE IF NOT EXISTS question_answers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            survey_id INTEGER,
+            question_number INTEGER,
+            applicability TEXT,
+            answer TEXT,
+            risk_types TEXT,
+            possibility TEXT,
+            severity TEXT,
+            control_measures TEXT,
+            suggestions TEXT,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (survey_id) REFERENCES survey_responses (id)
+          )
+        `);
+        
+        console.log('數據庫初始化成功');
+        updateDatabaseStats();
+        
+      } catch (error) {
+        console.error('數據庫初始化失敗:', error);
+        alert('數據庫初始化失敗，請檢查網絡連接');
+             }
+     }
+
+     // 數據庫相關函數
+    async function initDatabase() {
+      try {
+        const sqlPromise = initSqlJs({
+          locateFile: file => `https://cdn.jsdelivr.net/npm/sql.js@1.8.0/dist/${file}`
+        });
+        
+        const SQL = await sqlPromise;
+        db = new SQL.Database();
+        
+        // 創建問卷數據表
+        db.run(`
+          CREATE TABLE IF NOT EXISTS survey_responses (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            company TEXT,
+            department TEXT,
+            evaluator TEXT,
+            evaluation_date TEXT,
+            workplace TEXT,
+            reviewer TEXT,
+            review_date TEXT,
+            workplace_type TEXT,
+            num_workers INTEGER,
+            response_data TEXT,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+          )
+        `);
+        
+        // 創建問題回答表
+        db.run(`
+          CREATE TABLE IF NOT EXISTS question_answers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            survey_id INTEGER,
+            question_number INTEGER,
+            applicability TEXT,
+            answer TEXT,
+            risk_types TEXT,
+            possibility TEXT,
+            severity TEXT,
+            control_measures TEXT,
+            suggestions TEXT,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (survey_id) REFERENCES survey_responses (id)
+          )
+        `);
+        
+        console.log('數據庫初始化成功');
+        updateDatabaseStats();
+        
+      } catch (error) {
+        console.error('數據庫初始化失敗:', error);
+        alert('數據庫初始化失敗，請檢查網絡連接');
+      }
+    }
+
+    // 保存問卷數據到數據庫
+    function saveSurveyToDatabase(formData) {
+      if (!db) {
+        alert('數據庫未初始化');
+        return;
+      }
+
+      try {
+        // 提取基本信息
+        const basicInfo = {
+          company: formData.company || '',
+          department: formData.department || '',
+          evaluator: formData.evaluator || '',
+          evaluation_date: formData.evaluation_date || '',
+          workplace: formData.workplace || '',
+          reviewer: formData.reviewer || '',
+          review_date: formData.review_date || '',
+          workplace_type: formData.workplace_type || '',
+          num_workers: parseInt(formData.num_workers) || 0
+        };
+
+        // 插入主記錄
+        const stmt = db.prepare(`
+          INSERT INTO survey_responses 
+          (company, department, evaluator, evaluation_date, workplace, reviewer, review_date, workplace_type, num_workers, response_data)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `);
+        
+        stmt.run([
+          basicInfo.company,
+          basicInfo.department,
+          basicInfo.evaluator,
+          basicInfo.evaluation_date,
+          basicInfo.workplace,
+          basicInfo.reviewer,
+          basicInfo.review_date,
+          basicInfo.workplace_type,
+          basicInfo.num_workers,
+          JSON.stringify(formData)
+        ]);
+        
+        const surveyId = db.exec("SELECT last_insert_rowid()")[0].values[0][0];
+
+        // 保存問題回答
+        for (let i = 1; i <= 25; i++) {
+          const applicability = formData[`applicability${i}`];
+          const answer = formData[`q${i}`];
+          const riskTypes = formData[`risk${i}[]`];
+          const possibility = formData[`possibility${i}`];
+          const severity = formData[`severity${i}`];
+          
+          if (applicability || answer) {
+            const answerStmt = db.prepare(`
+              INSERT INTO question_answers 
+              (survey_id, question_number, applicability, answer, risk_types, possibility, severity, control_measures, suggestions)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `);
+            
+            answerStmt.run([
+              surveyId,
+              i,
+              applicability || '',
+              answer || '',
+              Array.isArray(riskTypes) ? riskTypes.join(',') : (riskTypes || ''),
+              possibility || '',
+              severity || '',
+              '', // control_measures - 可以後續擴展
+              formData[`suggestion${i}`] || formData[`suggestion${i}_no`] || ''
+            ]);
+          }
+        }
+
+        console.log('問卷數據已保存到數據庫，ID:', surveyId);
+        alert('✅ 問卷數據已成功保存到本地數據庫！');
+        updateDatabaseStats();
+        
+      } catch (error) {
+        console.error('保存數據失敗:', error);
+        alert('❌ 保存數據失敗: ' + error.message);
+      }
+    }
+
+    // 查詢所有問卷記錄
+    function getAllSurveys() {
+      if (!db) return [];
+      
+      try {
+        const stmt = db.prepare("SELECT * FROM survey_responses ORDER BY created_at DESC");
+        const result = [];
+        
+        while (stmt.step()) {
+          const row = stmt.getAsObject();
+          result.push(row);
+        }
+        
+        return result;
+      } catch (error) {
+        console.error('查詢數據失敗:', error);
+        return [];
+      }
+    }
+
+    // 顯示數據庫中的數據
+    function showDatabaseData() {
+      const surveys = getAllSurveys();
+      const dataDiv = document.getElementById('data-display');
+      
+      if (surveys.length === 0) {
+        dataDiv.innerHTML = '<p>目前沒有保存的問卷記錄</p>';
+        return;
+      }
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>公司</th>
+              <th>部門</th>
+              <th>評估人員</th>
+              <th>評估日期</th>
+              <th>作業場所</th>
+              <th>創建時間</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+      
+      surveys.forEach(survey => {
+        html += `
+          <tr>
+            <td>${survey.id}</td>
+            <td>${survey.company}</td>
+            <td>${survey.department}</td>
+            <td>${survey.evaluator}</td>
+            <td>${survey.evaluation_date}</td>
+            <td>${survey.workplace}</td>
+            <td>${survey.created_at}</td>
+            <td>
+              <button onclick="deleteSurvey(${survey.id})" class="danger" style="font-size: 0.8rem; padding: 5px 10px;">刪除</button>
+            </td>
+          </tr>
+        `;
+      });
+      
+      html += '</tbody></table>';
+      dataDiv.innerHTML = html;
+    }
+
+    // 刪除特定問卷記錄
+    function deleteSurvey(surveyId) {
+      if (!db) return;
+      
+      if (confirm('確定要刪除這條問卷記錄嗎？')) {
+        try {
+          db.run("DELETE FROM survey_responses WHERE id = ?", [surveyId]);
+          db.run("DELETE FROM question_answers WHERE survey_id = ?", [surveyId]);
+          alert('記錄已刪除');
+          showDatabaseData();
+          updateDatabaseStats();
+        } catch (error) {
+          console.error('刪除失敗:', error);
+          alert('刪除失敗: ' + error.message);
+        }
+      }
+    }
+
+    // 清空所有數據
+    function clearAllData() {
+      if (!db) return;
+      
+      if (confirm('確定要清空所有問卷數據嗎？此操作無法恢復！')) {
+        try {
+          db.run("DELETE FROM survey_responses");
+          db.run("DELETE FROM question_answers");
+          alert('所有數據已清空');
+          showDatabaseData();
+          updateDatabaseStats();
+        } catch (error) {
+          console.error('清空數據失敗:', error);
+          alert('清空數據失敗: ' + error.message);
+        }
+      }
+    }
+
+    // 導出數據庫
+    function exportDatabase() {
+      if (!db) return;
+      
+      try {
+        const data = db.export();
+        const blob = new Blob([data], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `survey_database_${new Date().toISOString().split('T')[0]}.db`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        alert('數據庫已導出');
+      } catch (error) {
+        console.error('導出失敗:', error);
+        alert('導出失敗: ' + error.message);
+      }
+    }
+
+    // 導入數據庫
+    function importDatabase(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const arrayBuffer = e.target.result;
+          const uInt8Array = new Uint8Array(arrayBuffer);
+          
+          // 創建新的數據庫實例
+          const SQL = window.SQL;
+          db = new SQL.Database(uInt8Array);
+          
+          alert('數據庫導入成功');
+          showDatabaseData();
+          updateDatabaseStats();
+        } catch (error) {
+          console.error('導入失敗:', error);
+          alert('導入失敗: ' + error.message);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // 導出為 CSV
+    function exportToCSV() {
+      const surveys = getAllSurveys();
+      if (surveys.length === 0) {
+        alert('沒有數據可以導出');
+        return;
+      }
+
+      let csv = 'ID,公司,部門,評估人員,評估日期,作業場所,審核人員,審核日期,作業場所工作型態,作業人數,創建時間\n';
+      
+      surveys.forEach(survey => {
+        csv += `${survey.id},"${survey.company}","${survey.department}","${survey.evaluator}","${survey.evaluation_date}","${survey.workplace}","${survey.reviewer}","${survey.review_date}","${survey.workplace_type}",${survey.num_workers},"${survey.created_at}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `survey_data_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // 更新數據庫統計信息
+    function updateDatabaseStats() {
+      if (!db) return;
+      
+      try {
+        const totalRecords = db.exec("SELECT COUNT(*) as count FROM survey_responses")[0]?.values[0][0] || 0;
+        const todayRecords = db.exec("SELECT COUNT(*) as count FROM survey_responses WHERE DATE(created_at) = DATE('now')")[0]?.values[0][0] || 0;
+        
+        const statsDiv = document.getElementById('database-stats');
+        if (statsDiv) {
+          statsDiv.innerHTML = `
+            <div class="stats-card">
+              <h4>📊 數據庫統計</h4>
+              <p><strong>總記錄數：</strong>${totalRecords} 筆</p>
+              <p><strong>今日新增：</strong>${todayRecords} 筆</p>
+              <p><strong>數據庫狀態：</strong><span style="color: #28a745;">已連接</span></p>
+            </div>
+          `;
+        }
+      } catch (error) {
+        console.error('更新統計信息失敗:', error);
+      }
+    }
+
+    // 保存問卷數據到數據庫
+    function saveSurveyToDatabase(formData) {
+      if (!db) {
+        alert('數據庫未初始化');
+        return;
+      }
+
+      try {
+        // 提取基本信息
+        const basicInfo = {
+          company: formData.company || '',
+          department: formData.department || '',
+          evaluator: formData.evaluator || '',
+          evaluation_date: formData.evaluation_date || '',
+          workplace: formData.workplace || '',
+          reviewer: formData.reviewer || '',
+          review_date: formData.review_date || '',
+          workplace_type: formData.workplace_type || '',
+          num_workers: parseInt(formData.num_workers) || 0
+        };
+
+        // 插入主記錄
+        const stmt = db.prepare(`
+          INSERT INTO survey_responses 
+          (company, department, evaluator, evaluation_date, workplace, reviewer, review_date, workplace_type, num_workers, response_data)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `);
+        
+        stmt.run([
+          basicInfo.company,
+          basicInfo.department,
+          basicInfo.evaluator,
+          basicInfo.evaluation_date,
+          basicInfo.workplace,
+          basicInfo.reviewer,
+          basicInfo.review_date,
+          basicInfo.workplace_type,
+          basicInfo.num_workers,
+          JSON.stringify(formData)
+        ]);
+        
+        const surveyId = db.exec("SELECT last_insert_rowid()")[0].values[0][0];
+
+        // 保存問題回答
+        for (let i = 1; i <= 25; i++) {
+          const applicability = formData[`applicability${i}`];
+          const answer = formData[`q${i}`];
+          const riskTypes = formData[`risk${i}[]`];
+          const possibility = formData[`possibility${i}`];
+          const severity = formData[`severity${i}`];
+          
+          if (applicability || answer) {
+            const answerStmt = db.prepare(`
+              INSERT INTO question_answers 
+              (survey_id, question_number, applicability, answer, risk_types, possibility, severity, control_measures, suggestions)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `);
+            
+            answerStmt.run([
+              surveyId,
+              i,
+              applicability || '',
+              answer || '',
+              Array.isArray(riskTypes) ? riskTypes.join(',') : (riskTypes || ''),
+              possibility || '',
+              severity || '',
+              '', // control_measures - 可以後續擴展
+              formData[`suggestion${i}`] || formData[`suggestion${i}_no`] || ''
+            ]);
+          }
+        }
+
+        console.log('問卷數據已保存到數據庫，ID:', surveyId);
+        alert('✅ 問卷數據已成功保存到本地數據庫！');
+        updateDatabaseStats();
+        
+      } catch (error) {
+        console.error('保存數據失敗:', error);
+        alert('❌ 保存數據失敗: ' + error.message);
+      }
+    }
+
+    // 查詢所有問卷記錄
+    function getAllSurveys() {
+      if (!db) return [];
+      
+      try {
+        const stmt = db.prepare("SELECT * FROM survey_responses ORDER BY created_at DESC");
+        const result = [];
+        
+        while (stmt.step()) {
+          const row = stmt.getAsObject();
+          result.push(row);
+        }
+        
+        return result;
+      } catch (error) {
+        console.error('查詢數據失敗:', error);
+        return [];
+      }
+    }
+
+    // 顯示數據庫中的數據
+    function showDatabaseData() {
+      const surveys = getAllSurveys();
+      const dataDiv = document.getElementById('data-display');
+      
+      if (surveys.length === 0) {
+        dataDiv.innerHTML = '<p>目前沒有保存的問卷記錄</p>';
+        return;
+      }
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>公司</th>
+              <th>部門</th>
+              <th>評估人員</th>
+              <th>評估日期</th>
+              <th>作業場所</th>
+              <th>創建時間</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+      
+      surveys.forEach(survey => {
+        html += `
+          <tr>
+            <td>${survey.id}</td>
+            <td>${survey.company}</td>
+            <td>${survey.department}</td>
+            <td>${survey.evaluator}</td>
+            <td>${survey.evaluation_date}</td>
+            <td>${survey.workplace}</td>
+            <td>${survey.created_at}</td>
+            <td>
+              <button onclick="deleteSurvey(${survey.id})" class="danger" style="font-size: 0.8rem; padding: 5px 10px;">刪除</button>
+            </td>
+          </tr>
+        `;
+      });
+      
+      html += '</tbody></table>';
+      dataDiv.innerHTML = html;
+    }
+
+    // 刪除特定問卷記錄
+    function deleteSurvey(surveyId) {
+      if (!db) return;
+      
+      if (confirm('確定要刪除這條問卷記錄嗎？')) {
+        try {
+          db.run("DELETE FROM survey_responses WHERE id = ?", [surveyId]);
+          db.run("DELETE FROM question_answers WHERE survey_id = ?", [surveyId]);
+          alert('記錄已刪除');
+          showDatabaseData();
+          updateDatabaseStats();
+        } catch (error) {
+          console.error('刪除失敗:', error);
+          alert('刪除失敗: ' + error.message);
+        }
+      }
+    }
+
+    // 清空所有數據
+    function clearAllData() {
+      if (!db) return;
+      
+      if (confirm('確定要清空所有問卷數據嗎？此操作無法恢復！')) {
+        try {
+          db.run("DELETE FROM survey_responses");
+          db.run("DELETE FROM question_answers");
+          alert('所有數據已清空');
+          showDatabaseData();
+          updateDatabaseStats();
+        } catch (error) {
+          console.error('清空數據失敗:', error);
+          alert('清空數據失敗: ' + error.message);
+        }
+      }
+    }
+
+    // 導出數據庫
+    function exportDatabase() {
+      if (!db) return;
+      
+      try {
+        const data = db.export();
+        const blob = new Blob([data], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `survey_database_${new Date().toISOString().split('T')[0]}.db`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        alert('數據庫已導出');
+      } catch (error) {
+        console.error('導出失敗:', error);
+        alert('導出失敗: ' + error.message);
+      }
+    }
+
+    // 導入數據庫
+    function importDatabase(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const arrayBuffer = e.target.result;
+          const uInt8Array = new Uint8Array(arrayBuffer);
+          
+          // 創建新的數據庫實例
+          const SQL = window.SQL;
+          db = new SQL.Database(uInt8Array);
+          
+          alert('數據庫導入成功');
+          showDatabaseData();
+          updateDatabaseStats();
+        } catch (error) {
+          console.error('導入失敗:', error);
+          alert('導入失敗: ' + error.message);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // 導出為 CSV
+    function exportToCSV() {
+      const surveys = getAllSurveys();
+      if (surveys.length === 0) {
+        alert('沒有數據可以導出');
+        return;
+      }
+
+      let csv = 'ID,公司,部門,評估人員,評估日期,作業場所,審核人員,審核日期,作業場所工作型態,作業人數,創建時間\n';
+      
+      surveys.forEach(survey => {
+        csv += `${survey.id},"${survey.company}","${survey.department}","${survey.evaluator}","${survey.evaluation_date}","${survey.workplace}","${survey.reviewer}","${survey.review_date}","${survey.workplace_type}",${survey.num_workers},"${survey.created_at}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `survey_data_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // 更新數據庫統計信息
+    function updateDatabaseStats() {
+      if (!db) return;
+      
+      try {
+        const totalRecords = db.exec("SELECT COUNT(*) as count FROM survey_responses")[0]?.values[0][0] || 0;
+        const todayRecords = db.exec("SELECT COUNT(*) as count FROM survey_responses WHERE DATE(created_at) = DATE('now')")[0]?.values[0][0] || 0;
+        
+        const statsDiv = document.getElementById('database-stats');
+        if (statsDiv) {
+          statsDiv.innerHTML = `
+            <div class="stats-card">
+              <h4>📊 數據庫統計</h4>
+              <p><strong>總記錄數：</strong>${totalRecords} 筆</p>
+              <p><strong>今日新增：</strong>${todayRecords} 筆</p>
+              <p><strong>數據庫狀態：</strong><span style="color: #28a745;">已連接</span></p>
+            </div>
+          `;
+        }
+      } catch (error) {
+        console.error('更新統計信息失敗:', error);
+      }
+    }
+
+    // 處理適用性選擇的函式（修復版本）
+    function handleApplicability(questionNum, isApplicable) {
+      console.log('處理適用性選擇 - 問題', questionNum, '適用:', isApplicable);
+      
+      const yesNoSection = document.getElementById('yesNoSection' + questionNum);
+      const yesNoOptions = document.getElementById('yesNoOptions' + questionNum);
+      
+      if (isApplicable) {
+        if (yesNoSection) {
+          yesNoSection.style.display = 'block';
+          console.log('顯示是/否選項區塊');
+        } else {
+          console.error('找不到 yesNoSection' + questionNum);
+        }
+        
+        // 清除是/否選項
+        if (yesNoOptions) {
+          const radios = yesNoOptions.querySelectorAll('input[type="radio"]');
+          radios.forEach(radio => radio.checked = false);
+        }
+        
+        // 隱藏詳細區塊
+        const yesDetails = document.getElementById('yesDetails' + questionNum);
+        const noDetails = document.getElementById('noDetails' + questionNum);
+        if (yesDetails) yesDetails.style.display = 'none';
+        if (noDetails) noDetails.style.display = 'none';
+      } else {
+        if (yesNoSection) {
+          yesNoSection.style.display = 'none';
+        }
+        // 自動跳到下一題
+        setTimeout(() => {
+          nextPage();
+        }, 500);
+      }
+    }
+
+    // 用於顯示/隱藏細節區塊的函式
+    function toggleDetails(questionNum, show) {
+      const yesDetails = document.getElementById('yesDetails' + questionNum);
+      const noDetails = document.getElementById('noDetails' + questionNum);
+      
+      if (show) {
+        if (yesDetails) yesDetails.style.display = 'block';
+        if (noDetails) noDetails.style.display = 'none';
+      } else {
+        if (yesDetails) yesDetails.style.display = 'none';
+        if (noDetails) noDetails.style.display = 'block';
+        
+        // 如果選擇「否」，延遲後自動跳到下一題
+        setTimeout(() => {
+          nextPage();
+        }, 1500);
+      }
+    }
+
+    // 導出為Excel格式
+    function exportToExcel() {
+      const surveys = getAllSurveys();
+      if (surveys.length === 0) {
+        alert('沒有數據可以導出');
+        return;
+      }
+
+      // 創建詳細的Excel數據
+      let excelData = [];
+      
+      // 添加標題行
+      excelData.push([
+        'ID', '公司', '部門', '評估人員', '評估日期', '作業場所', 
+        '審核人員', '審核日期', '作業場所工作型態', '作業人數', '創建時間',
+        '問題1適用性', '問題1答案', '問題1風險類型', '問題1可能性', '問題1嚴重性',
+        '問題2適用性', '問題2答案', '問題2風險類型', '問題2可能性', '問題2嚴重性'
+      ]);
+
+      surveys.forEach(survey => {
+        let responseData = {};
+        try {
+          responseData = JSON.parse(survey.response_data || '{}');
+        } catch (e) {
+          console.error('解析回應數據失敗:', e);
+        }
+
+        excelData.push([
+          survey.id,
+          survey.company,
+          survey.department,
+          survey.evaluator,
+          survey.evaluation_date,
+          survey.workplace,
+          survey.reviewer,
+          survey.review_date,
+          survey.workplace_type,
+          survey.num_workers,
+          survey.created_at,
+          responseData.applicability1 || '',
+          responseData.q1 || '',
+          Array.isArray(responseData['risk1[]']) ? responseData['risk1[]'].join(',') : (responseData['risk1[]'] || ''),
+          responseData.possibility1 || '',
+          responseData.severity1 || '',
+          responseData.applicability2 || '',
+          responseData.q2 || '',
+          Array.isArray(responseData['risk2[]']) ? responseData['risk2[]'].join(',') : (responseData['risk2[]'] || ''),
+          responseData.possibility2 || '',
+          responseData.severity2 || ''
+        ]);
+      });
+
+      // 轉換為CSV格式（Excel可讀取）
+      let csvContent = excelData.map(row => 
+        row.map(cell => `"${cell}"`).join(',')
+      ).join('\n');
+
+      // 添加BOM以支持中文
+      const BOM = '\uFEFF';
+      const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `workplace_harassment_survey_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      
+      alert('✅ Excel格式數據已導出！可直接在Excel中打開。');
+    }
+
+    // 生成分享鏈接
+    function generateShareLink() {
+      const baseUrl = window.location.href.split('?')[0];
+      const shareUrl = baseUrl + '?mode=survey';
+      
+      // 複製到剪貼板
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        alert('✅ 分享鏈接已複製到剪貼板！\n' + shareUrl);
+      }).catch(() => {
+        prompt('請複製以下鏈接分享給其他人：', shareUrl);
+      });
+    }
+
+    // 載入自定義模板
+    function loadCustomTemplate() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const company = urlParams.get('company');
+      const templateId = urlParams.get('template');
+      
+      if (!company && !templateId) return false;
+      
+      // 從localStorage載入模板
+      const surveyTemplates = JSON.parse(localStorage.getItem('surveyTemplates') || '[]');
+      let template = null;
+      
+      if (templateId) {
+        template = surveyTemplates.find(t => t.id == templateId);
+      } else if (company) {
+        template = surveyTemplates.find(t => t.companyName === decodeURIComponent(company));
+      }
+      
+      if (template && template.questions && template.questions.length > 0) {
+        console.log('載入自定義模板:', template);
+        generateCustomSurvey(template);
+        return true;
+      }
+      
+      return false;
+    }
+
+    // 生成自定義問卷
+    function generateCustomSurvey(template) {
+      const formElement = document.getElementById('surveyForm');
+      const questions = template.questions;
+      
+      // 保留基本資料頁面，替換問題頁面
+      let htmlContent = formElement.innerHTML.split('<!-- 問題 1：頁面 2 -->')[0];
+      
+      // 生成自定義問題頁面
+      questions.forEach((question, index) => {
+        const pageNum = index + 2; // 從第2頁開始
+        const questionNum = index + 1;
+        
+        htmlContent += `
+        <!-- 問題 ${questionNum}：頁面 ${pageNum} -->
+        <div class="page" id="page${pageNum}">
+          <div class="question-group">
+            <h2>問題 ${questionNum}</h2>
+            <p>${question.text}</p>
+            
+            <!-- 適用性選擇 -->
+            <div class="applicability-options">
+              <label><input type="radio" name="applicability${questionNum}" value="適用" onclick="handleApplicability(${questionNum}, true)"> 適用</label>
+              <label><input type="radio" name="applicability${questionNum}" value="不適用" onclick="handleApplicability(${questionNum}, false)"> 不適用</label>
+            </div>
+            
+            <!-- 是否選項（當選擇適用時顯示） -->
+            <div id="yesNoSection${questionNum}" style="display:none;">
+              <div class="options" id="yesNoOptions${questionNum}">
+                <label><input type="radio" name="q${questionNum}" value="是" onclick="toggleDetails(${questionNum}, true)"> 是</label>
+                <label><input type="radio" name="q${questionNum}" value="否" onclick="toggleDetails(${questionNum}, false)"> 否</label>
+              </div>
+            </div>
+            
+            <div id="yesDetails${questionNum}" class="details" style="display:none;">
+              <p>潛在不法侵害風險類型選擇：
+                <label><input type="checkbox" name="risk${questionNum}[]" value="職場暴力"> 職場暴力</label>
+                <label><input type="checkbox" name="risk${questionNum}[]" value="職場霸凌"> 職場霸凌</label>
+                <label><input type="checkbox" name="risk${questionNum}[]" value="性騷擾"> 性騷擾</label>
+                <label><input type="checkbox" name="risk${questionNum}[]" value="其他不法侵害"> 其他不法侵害</label>
+              </p>
+              
+              <p>風險可能性：
+                <label><input type="radio" name="possibility${questionNum}" value="高"> 高</label>
+                <label><input type="radio" name="possibility${questionNum}" value="中"> 中</label>
+                <label><input type="radio" name="possibility${questionNum}" value="低"> 低</label>
+              </p>
+              
+              <p>風險嚴重性：
+                <label><input type="radio" name="severity${questionNum}" value="高"> 高</label>
+                <label><input type="radio" name="severity${questionNum}" value="中"> 中</label>
+                <label><input type="radio" name="severity${questionNum}" value="低"> 低</label>
+              </p>
+              
+              <p>
+                <label>現有控制措施：<br>
+                  <textarea name="control${questionNum}" rows="3" placeholder="請描述現有的控制措施"></textarea>
+                </label>
+              </p>
+              
+              <p>
+                <label>建議改善措施：<br>
+                  <textarea name="suggestion${questionNum}" rows="3" placeholder="請提出具體的改善建議"></textarea>
+                </label>
+              </p>
+            </div>
+            
+            <div id="noDetails${questionNum}" class="details" style="display:none;">
+              <p>
+                <label>請說明為什麼沒有此風險或已有有效控制措施：<br>
+                  <textarea name="suggestion${questionNum}_no" rows="3" placeholder="請說明原因或現有措施"></textarea>
+                </label>
+              </p>
+            </div>
+          </div>
+        </div>
+        `;
+      });
+      
+      // 添加提交頁面
+      const submitPageNum = questions.length + 2;
+      htmlContent += `
+      <!-- 提交頁面 -->
+      <div class="page" id="page${submitPageNum}">
+        <div class="question-group">
+          <h2>✅ 問卷完成</h2>
+          <p>感謝您完成職場不法侵害風險評估問卷！</p>
+          <p>請確認您的回答無誤後，點擊下方按鈕提交問卷。</p>
+          
+          <div style="text-align: center; margin: 30px 0;">
+            <button type="button" id="submitBtn" class="submit-btn">
+              📤 提交問卷
+            </button>
+          </div>
+          
+          <div class="template-info" style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 20px;">
+            <h4>📋 使用模板：${template.templateName}</h4>
+            <p><strong>公司：</strong>${template.companyName}</p>
+            <p><strong>行業：</strong>${getIndustryName(template.industry)}</p>
+            <p><strong>問題總數：</strong>${questions.length} 題</p>
+          </div>
+        </div>
+      </div>
+      `;
+      
+      htmlContent += '</form>';
+      
+      // 更新DOM
+      formElement.innerHTML = htmlContent;
+      
+      // 更新總頁數
+      totalPages = questions.length + 2; // 基本資料頁 + 問題頁 + 提交頁
+      updatePageCounter();
+      
+      // 重新綁定提交按鈕事件
+      bindSubmitEvent();
+    }
+
+    // 獲取行業名稱（輔助函數）
+    function getIndustryName(industry) {
+      const industries = {
+        'manufacturing': '製造業',
+        'service': '服務業', 
+        'retail': '零售業',
+        'healthcare': '醫療保健',
+        'education': '教育機構',
+        'technology': '科技業',
+        'finance': '金融業',
+        'construction': '建築業',
+        'other': '其他'
+      };
+      return industries[industry] || '未指定';
+    }
+
+    // 重新綁定提交按鈕事件
+    function bindSubmitEvent() {
+      const submitBtn = document.getElementById('submitBtn');
+      if (submitBtn) {
+        submitBtn.addEventListener('click', function(event) {
+          event.preventDefault();
+          
+          // 顯示加載狀態
+          document.body.classList.add('loading');
+          
+          setTimeout(() => {
+            // 收集表單資料
+            const formData = {};
+            const inputs = document.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+              if (input.type === 'checkbox' || input.type === 'radio') {
+                if (input.checked) {
+                  if (formData[input.name]) {
+                    if (Array.isArray(formData[input.name])) {
+                      formData[input.name].push(input.value);
+                    } else {
+                      formData[input.name] = [formData[input.name], input.value];
+                    }
+                  } else {
+                    formData[input.name] = input.value;
+                  }
+                }
+              } else {
+                if (input.value) {
+                  formData[input.name] = input.value;
+                }
+              }
+            });
+            
+            // 保存到數據庫
+            saveSurveyToDatabase(formData);
+            
+            // 移除加載狀態
+            document.body.classList.remove('loading');
+            
+            // 顯示成功消息
+            showSuccessMessage();
+            
+            console.log('表單資料:', formData);
+          }, 1000);
+        });
+      }
+    }
+
+    // 顯示成功消息
+    function showSuccessMessage() {
+      const successMessage = document.createElement('div');
+      successMessage.className = 'success-message';
+      successMessage.innerHTML = '✅ 問卷已成功提交並保存到數據庫！謝謝您的參與。';
+      document.querySelector('.form-content').prepend(successMessage);
+      
+      // 3秒後重置表單
+      setTimeout(() => {
+        const inputs = document.querySelectorAll('input, select, textarea');
+        inputs.forEach(input => {
+          if (input.type === 'checkbox' || input.type === 'radio') {
+            input.checked = false;
+          } else {
+            input.value = '';
+          }
+        });
+        successMessage.remove();
+        showPage(1);
+      }, 3000);
+    }
+
+    // 檢查URL參數，如果是分享模式則隱藏管理功能
+    function checkShareMode() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const mode = urlParams.get('mode');
+      const company = urlParams.get('company');
+      
+      if (mode === 'survey') {
+        // 隱藏數據庫管理面板
+        const dbControls = document.querySelector('.db-controls');
+        const dataDisplay = document.getElementById('data-display');
+        const dbStats = document.getElementById('database-stats');
+        const toggleBtn = document.querySelector('button[onclick*="data-display"]');
+        
+        if (dbControls) dbControls.style.display = 'none';
+        if (dataDisplay) dataDisplay.style.display = 'none';
+        if (dbStats) dbStats.style.display = 'none';
+        if (toggleBtn) toggleBtn.style.display = 'none';
+        
+        // 修改標題
+        const title = document.querySelector('h1');
+        if (title) {
+          if (company) {
+            title.innerHTML = `📝 ${decodeURIComponent(company)} - 職場不法侵害風險評估問卷`;
+          } else {
+            title.innerHTML = '📝 職場不法侵害風險評估問卷 - 填寫模式';
+          }
+        }
+        
+        // 如果有公司參數，自動填入公司欄位
+        if (company) {
+          setTimeout(() => {
+            const companyInput = document.querySelector('input[name="company"]');
+            if (companyInput) {
+              companyInput.value = decodeURIComponent(company);
+              companyInput.style.backgroundColor = '#e8f4f8';
+              companyInput.style.border = '2px solid #0066cc';
+            }
+          }, 100);
+        }
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // 檢查分享模式
+      checkShareMode();
+      
+      // 初始化數據庫
+      initDatabase();
+      
+      // 嘗試載入自定義模板
+      const customTemplateLoaded = loadCustomTemplate();
+      
+      if (!customTemplateLoaded) {
+        // 如果沒有自定義模板，顯示預設問卷
+        showPage(1);
+      } else {
+        // 如果載入了自定義模板，重新初始化
+        setTimeout(() => {
+          showPage(1);
+        }, 100);
+      }
+      
+      // 添加鍵盤事件監聽
+      document.addEventListener('keydown', handleKeyDown);
+      
+      // 添加進度條
+      const pageCounter = document.getElementById('page-counter');
+      if (pageCounter) {
+        const progressContainer = document.createElement('div');
+        progressContainer.className = 'progress-container';
+        progressContainer.innerHTML = '<div class="progress-bar"></div>';
+        pageCounter.parentNode.insertBefore(progressContainer, pageCounter.nextSibling);
+        updateProgress();
+      }
+      
+      // 表單提交處理
+      const submitBtn = document.getElementById('submitBtn');
+      if (submitBtn) {
+        submitBtn.addEventListener('click', function(event) {
+          event.preventDefault();
+          
+          // 顯示加載狀態
+          document.body.classList.add('loading');
+          
+          setTimeout(() => {
+            // 收集表單資料
+            const formData = {};
+            const inputs = document.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+              if (input.type === 'checkbox' || input.type === 'radio') {
+                if (input.checked) {
+                  if (formData[input.name]) {
+                    if (Array.isArray(formData[input.name])) {
+                      formData[input.name].push(input.value);
+                    } else {
+                      formData[input.name] = [formData[input.name], input.value];
+                    }
+                  } else {
+                    formData[input.name] = input.value;
+                  }
+                }
+              } else {
+                if (input.value) {
+                  formData[input.name] = input.value;
+                }
+              }
+            });
+            
+            // 保存到數據庫
+            saveSurveyToDatabase(formData);
+            
+            // 移除加載狀態
+            document.body.classList.remove('loading');
+            
+            // 顯示成功消息
+            const successMessage = document.createElement('div');
+            successMessage.className = 'success-message';
+            successMessage.innerHTML = '✅ 問卷已成功提交並保存到數據庫！謝謝您的參與。';
+            document.querySelector('.form-content').prepend(successMessage);
+            
+            console.log('表單資料:', formData);
+            
+            // 3秒後重置表單
+            setTimeout(() => {
+              inputs.forEach(input => {
+                if (input.type === 'checkbox' || input.type === 'radio') {
+                  input.checked = false;
+                } else {
+                  input.value = '';
+                }
+              });
+              successMessage.remove();
+              showPage(1);
+            }, 3000);
+          }, 1000);
+        });
+      }
+    });
+  </script>
+</head>
+<body>
+<div class="container">
+  <h1>🏢 職場不法侵害風險評估問卷</h1>
+  
+  <div class="form-content">
+    <div style="text-align: center;">
+  <div id="page-counter">第 1 頁，共 26 頁</div>
+    </div>
+
+
+  
+  <form id="surveyForm">
+  <!-- 頁面 1：基本資料 -->
+  <div class="page active-page" id="page1">
+    <div class="question-group">
+      <h2>基本資料</h2>
+      <p>
+        <label>公司：
+          <input type="text" name="company" placeholder="請輸入公司名稱">
+        </label>
+      </p>
+
+      <p>
+        <label>部門：
+          <input type="text" name="department" placeholder="請輸入部門">
+        </label>
+      </p>
+      <p>
+        <label>評估人員：
+          <input type="text" name="evaluator" placeholder="請輸入評估人員">
+        </label>
+      </p>
+      <p>
+        <label>評估日期：
+          <input type="date" name="evaluation_date">
+        </label>
+      </p>
+      <p>
+        <label>作業場所：
+          <input type="text" name="workplace" placeholder="請輸入作業場所">
+        </label>
+      </p>
+      <p>
+        <label>審核人員：
+          <input type="text" name="reviewer" placeholder="請輸入審核人員">
+        </label>
+      </p>
+      <p>
+        <label>審核日期：
+          <input type="date" name="review_date">
+        </label>
+      </p>
+      <p>
+        <label>作業場所工作型態：
+          <input type="text" name="workplace_type" placeholder="請輸入作業場所工作型態">
+        </label>
+      </p>
+      <p>
+        <label>作業人數：
+          <input type="number" name="num_workers" min="0" placeholder="請輸入作業人數">
+        </label>
+      </p>
+    </div>
+  </div>
+  
+  <!-- 頁面 2 至頁面 17：問題 1 至問題 16（原內容） -->
+  
+  <!-- 問題 1：頁面 2 -->
+  <div class="page" id="page2">
+    <div class="question-group">
+      <h2>問題 1</h2>
+      <p>是否有組織外之人員(承包商、客戶、服務對象或親友等)因其行為無法預知，可能成為該區工作者之不法侵害來源？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability1" value="適用" onclick="handleApplicability(1, true)"> 適用</label>
+        <label><input type="radio" name="applicability1" value="不適用" onclick="handleApplicability(1, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection1" style="display:none;">
+        <div class="options" id="yesNoOptions1">
+          <label><input type="radio" name="q1" value="是" onclick="toggleDetails(1, true)"> 是</label>
+          <label><input type="radio" name="q1" value="否" onclick="toggleDetails(1, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails1" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk1[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk1[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk1[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk1[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk1[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility1" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility1" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility1" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity1" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity1" value="中度"> 中度</label>
+          <label><input type="radio" name="severity1" value="輕度"> 輕度</label>
+        </p>
+  <p><strong>現有控制措施：</strong></p>
+  <p></em>工程控制：</em></p>
+  <label>
+    <input type="checkbox" name="control_eng1" value="設置門禁系統與訪客登記機制">
+    設置門禁系統與訪客登記機制
+  </label><br>
+  <label>
+    <input type="checkbox" name="control_eng1" value="安裝監視器，確保無監視死角">
+    安裝監視器，確保無監視死角
+  </label><br>
+  <label>
+    <input type="checkbox" name="control_eng1" value="設立安全出口，提供快速逃生路線">
+    設立安全出口，提供快速逃生路線
+  </label>
+
+  <p></em>管理控制：</em></p>
+  <label>
+    <input type="checkbox" name="control_man1" value="培訓員工識別可疑訪客並通報保全">
+    培訓員工識別可疑訪客並通報保全
+  </label><br>
+  <label>
+    <input type="checkbox" name="control_man1" value="設置訪客接待區，限制未授權人士進入">
+    設置訪客接待區，限制未授權人士進入
+  </label><br>
+  <label>
+    <input type="checkbox" name="control_man1" value="建立與警方或保全公司的緊急應變機制">
+    建立與警方或保全公司的緊急應變機制
+  </label>
+
+  <p></em>個人防護：</em></p>
+  <label>
+    <input type="checkbox" name="control_per1" value="提供員工個人求助警報器">
+    提供員工個人求助警報器
+  </label><br>
+  <label>
+    <input type="checkbox" name="control_per1" value="建議員工避免與陌生人單獨接觸">
+    建議員工避免與陌生人單獨接觸
+  </label><br>
+  <label>
+    <input type="checkbox" name="control_per1" value="讓員工了解如何應對可疑人物">
+    讓員工了解如何應對可疑人物
+  </label>
+
+  <p>應增加或修正措施：
+  <input type="text" name="suggestion1" placeholder="請填寫建議措施"></p>
+</div>      <div id="noDetails1" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng1_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail1_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man1_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail1_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per1_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail1_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion1_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>  
+  <!-- 問題 2：頁面 3 -->
+  <div class="page" id="page3">
+    <div class="question-group">
+      <h2>問題 2</h2>
+      <p>是否有已知工作會接觸有暴力史之客戶？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability2" value="適用" onclick="handleApplicability(2, true)"> 適用</label>
+        <label><input type="radio" name="applicability2" value="不適用" onclick="handleApplicability(2, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection2" style="display:none;">
+        <div class="options" id="yesNoOptions2">
+          <label><input type="radio" name="q2" value="是" onclick="toggleDetails(2, true)"> 是</label>
+          <label><input type="radio" name="q2" value="否" onclick="toggleDetails(2, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails2" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk2[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk2[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk2[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk2[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk2[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility2" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility2" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility2" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity2" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity2" value="中度"> 中度</label>
+          <label><input type="radio" name="severity2" value="輕度"> 輕度</label>
+        </p>
+            <p><strong>現有控制措施：</strong></p>
+            <p><em>工程控制：</em></p>
+            <label><input type="checkbox" name="control_eng2" value="設置防護玻璃或安全隔離屏障">設置防護玻璃或安全隔離屏障</label><br>
+            <label><input type="checkbox" name="control_eng2" value="增強照明與監視設備">增強照明與監視設備</label><br>
+            <label><input type="checkbox" name="control_eng2" value="提供緊急按鈕連接保全或警方">提供緊急按鈕連接保全或警方</label>
+            <p><em>管理控制：</em></p>
+            <label><input type="checkbox" name="control_man2" value="訂定應對暴力客戶的SOP">訂定應對暴力客戶的 SOP</label><br>
+            <label><input type="checkbox" name="control_man2" value="進行去激化訓練，教導員工應對衝突">進行「去激化」訓練，教導員工應對衝突</label><br>
+            <label><input type="checkbox" name="control_man2" value="設立輪班制，避免單獨應對高風險對象">設立輪班制，避免單獨應對高風險對象</label>
+            <p><em>個人防護：</em></p>
+            <label><input type="checkbox" name="control_per2" value="教導員工如何保持安全距離">教導員工如何保持安全距離</label><br>
+            <label><input type="checkbox" name="control_per2" value="讓員工了解法律權益，如報警或求助機制">讓員工了解法律權益，如報警或求助機制</label><br>
+            <label><input type="checkbox" name="control_per2" value="建議員工在高風險情境下保持冷靜並避免挑釁">建議員工在高風險情境下保持冷靜並避免挑釁</label>
+  <p>應增加或修正措施：
+  <input type="text" name="suggestion1" placeholder="請填寫建議措施"></p>
+          </div>    
+	<div id="noDetails2" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng2_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail2_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man2_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail2_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per2_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail2_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion2_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+    <!-- 問題 3：頁面 4 -->
+  <div class="page" id="page4">
+    <div class="question-group">
+      <h2>問題 3</h2>
+      <p>自身之工作性質是否為執行公共安全業務？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability3" value="適用" onclick="handleApplicability(3, true)"> 適用</label>
+        <label><input type="radio" name="applicability3" value="不適用" onclick="handleApplicability(3, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection3" style="display:none;">
+        <div class="options" id="yesNoOptions3">
+          <label><input type="radio" name="q3" value="是" onclick="toggleDetails(3, true)"> 是</label>
+          <label><input type="radio" name="q3" value="否" onclick="toggleDetails(3, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails3" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk3[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk3[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk3[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk3[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk3[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility3" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility3" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility3" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity3" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity3" value="中度"> 中度</label>
+          <label><input type="radio" name="severity3" value="輕度"> 輕度</label>
+        </p>
+            <p><strong>現有控制措施：</strong></p>
+            <p><em>工程控制：</em></p>
+            <label><input type="checkbox" name="control_eng3" value="配發防護裝備（如防刺背心）">配發防護裝備（如防刺背心）</label><br>
+            <label><input type="checkbox" name="control_eng3" value="設置安全撤離通道">設置安全撤離通道</label><br>
+            <label><input type="checkbox" name="control_eng3" value="使用監控系統即時回報危險狀況">使用監控系統即時回報危險狀況</label>
+            <p><em>管理控制：</em></p>
+            <label><input type="checkbox" name="control_man3" value="訂定應變計畫，確保遇險時有SOP">訂定應變計畫，確保遇險時有標準操作程序</label><br>
+            <label><input type="checkbox" name="control_man3" value="進行危險情境模擬訓練">進行危險情境模擬訓練</label><br>
+            <label><input type="checkbox" name="control_man3" value="設立工作人員輪班制度，降低長時間暴露風險">設立工作人員輪班制度，降低長時間暴露風險</label>
+            <p><em>個人防護：</em></p>
+            <label><input type="checkbox" name="control_per3" value="讓員工隨時攜帶通訊設備與緊急求助裝置">讓員工隨時攜帶通訊設備與緊急求助裝置</label><br>
+            <label><input type="checkbox" name="control_per3" value="教導員工辨識潛在危險訊號">教導員工辨識潛在危險訊號</label><br>
+            <label><input type="checkbox" name="control_per3" value="提供心理輔導以減少職場壓力">提供心理輔導以減少職場壓力</label>
+  <p>應增加或修正措施：
+  <input type="text" name="suggestion1" placeholder="請填寫建議措施"></p>
+          </div>   
+	<div id="noDetails3" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng3_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail3_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man3_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail3_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per3_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail3_no" placeholder="請填寫個人防護措施">
+        </p>
+  <p>應增加或修正措施：</p>
+  <input type="text" name="suggestion1" placeholder="請填寫建議措施">
+      </div>
+    </div>
+  </div>
+    <!-- 問題 4：頁面 5 -->
+  <div class="page" id="page5">
+    <div class="question-group">
+      <h2>問題 4</h2>
+      <p>自身之工作是否為單獨作業？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability4" value="適用" onclick="handleApplicability(4, true)"> 適用</label>
+        <label><input type="radio" name="applicability4" value="不適用" onclick="handleApplicability(4, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection4" style="display:none;">
+        <div class="options" id="yesNoOptions4">
+          <label><input type="radio" name="q4" value="是" onclick="toggleDetails(4, true)"> 是</label>
+          <label><input type="radio" name="q4" value="否" onclick="toggleDetails(4, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails4" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk4[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk4[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk4[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk4[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk4[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility4" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility4" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility4" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity4" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity4" value="中度"> 中度</label>
+          <label><input type="radio" name="severity4" value="輕度"> 輕度</label>
+        </p>
+            <p><strong>現有控制措施：</strong></p>
+            <p><em>工程控制：</em></p>
+            <label><input type="checkbox" name="control_eng4" value="增加監視設備，確保安全監控">增加監視設備，確保安全監控</label><br>
+            <label><input type="checkbox" name="control_eng4" value="設置緊急求助按鈕">設置緊急求助按鈕</label><br>
+            <label><input type="checkbox" name="control_eng4" value="提供獨立作業員工專屬安全通道">提供獨立作業員工專屬安全通道</label>
+
+            <p><em>管理控制：</em></p>
+            <label><input type="checkbox" name="control_man4" value="強制要求單獨作業員工定時回報">強制要求單獨作業員工定時回報</label><br>
+            <label><input type="checkbox" name="control_man4" value="安排輪班制度，減少獨自工作時間">安排輪班制度，減少獨自工作時間</label><br>
+            <label><input type="checkbox" name="control_man4" value="訂立單獨作業安全SOP">訂立單獨作業安全 SOP</label>
+
+            <p><em>個人防護：</em></p>
+            <label><input type="checkbox" name="control_per4" value="攜帶個人求救裝置">攜帶個人求救裝置</label><br>
+            <label><input type="checkbox" name="control_per4" value="定期與同事聯繫確認安全">定期與同事聯繫確認安全</label><br>
+            <label><input type="checkbox" name="control_per4" value="了解如何迅速脫離危險">了解如何迅速脫離危險</label>
+
+  <p>應增加或修正措施：
+  <input type="text" name="suggestion1" placeholder="請填寫建議措施"></p>
+          </div>
+      <div id="noDetails4" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng4_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail4_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man4_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail4_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per4_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail4_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>應增加或修正相關措施：
+      <input type="text" name="suggestion5" placeholder="請填寫建議措施">
+<p>
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 問題 5：頁面 6 -->
+  <div class="page" id="page6">
+    <div class="question-group">
+      <h2>問題 5</h2>
+      <p>自身是否需於深夜或凌晨工作？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability5" value="適用" onclick="handleApplicability(5, true)"> 適用</label>
+        <label><input type="radio" name="applicability5" value="不適用" onclick="handleApplicability(5, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection5" style="display:none;">
+        <div class="options" id="yesNoOptions5">
+          <label><input type="radio" name="q5" value="是" onclick="toggleDetails(5, true)"> 是</label>
+          <label><input type="radio" name="q5" value="否" onclick="toggleDetails(5, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails5" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk5[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk5[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk5[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk5[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk5[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility5" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility5" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility5" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity5" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity5" value="中度"> 中度</label>
+          <label><input type="radio" name="severity5" value="輕度"> 輕度</label>
+        </p>
+      <p><strong>現有控制措施：</strong></p>
+      <p><em>工程控制：</em></p>
+      <label><input type="checkbox" name="control_eng5" value="增強夜間照明與監視系統">增強夜間照明與監視系統</label><br>
+      <label><input type="checkbox" name="control_eng5" value="設置保全巡邏機制">設置保全巡邏機制</label><br>
+      <label><input type="checkbox" name="control_eng5" value="提供夜班工作者安全接送服務">提供夜班工作者安全接送服務</label>
+
+      <p><em>管理控制：</em></p>
+      <label><input type="checkbox" name="control_man5" value="安排輪班，確保夜間工作至少兩人同行">安排輪班，確保夜間工作至少兩人同行</label><br>
+      <label><input type="checkbox" name="control_man5" value="設立夜間安全報到制度，確保員工定期回報安全狀況">設立夜間安全報到制度，確保員工定期回報安全狀況</label><br>
+      <label><input type="checkbox" name="control_man5" value="培訓員工應對夜間突發狀況的應變能力">培訓員工應對夜間突發狀況的應變能力</label>
+
+      <p><em>個人防護：</em></p>
+      <label><input type="checkbox" name="control_per5" value="結伴上下班，避免單獨行動">結伴上下班，避免單獨行動</label><br>
+      <label><input type="checkbox" name="control_per5" value="保持手機充電且開啟定位功能">保持手機充電且開啟定位功能</label><br>
+      <label><input type="checkbox" name="control_per5" value="熟悉公司安全避難點">熟悉公司安全避難點</label>
+
+  <p>應增加或修正措施：
+  <input type="text" name="suggestion1" placeholder="請填寫建議措施"></p>
+    </div>
+      <div id="noDetails5" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng5_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail5_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man5_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail5_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per5_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail5_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>應增加或修正相關措施：
+          <input type="text" name="suggestion5_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 問題 6：頁面 7 -->
+  <div class="page" id="page7">
+    <div class="question-group">
+      <h2>問題 6</h2>
+      <p>自身是否需於較陌生之環境工作？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability6" value="適用" onclick="handleApplicability(6, true)"> 適用</label>
+        <label><input type="radio" name="applicability6" value="不適用" onclick="handleApplicability(6, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection6" style="display:none;">
+        <div class="options" id="yesNoOptions6">
+          <label><input type="radio" name="q6" value="是" onclick="toggleDetails(6, true)"> 是</label>
+          <label><input type="radio" name="q6" value="否" onclick="toggleDetails(6, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails6" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk6[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk6[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk6[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk6[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk6[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility6" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility6" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility6" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity6" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity6" value="中度"> 中度</label>
+          <label><input type="radio" name="severity6" value="輕度"> 輕度</label>
+        </p>
+      <p><strong>現有控制措施：</strong></p>
+      <p><em>工程控制：</em></p>
+      <label><input type="checkbox" name="control_eng6" value="在陌生工作地點加強監視與警報設備">在陌生工作地點加強監視與警報設備</label><br>
+      <label><input type="checkbox" name="control_eng6" value="提供工作人員攜帶式GPS追蹤裝置">提供工作人員攜帶式 GPS 追蹤裝置</label><br>
+      <label><input type="checkbox" name="control_eng6" value="設立臨時安全區域，讓員工可快速撤離">設立臨時安全區域，讓員工可快速撤離</label>
+
+      <p><em>管理控制：</em></p>
+      <label><input type="checkbox" name="control_man6" value="事先評估陌生環境的安全風險，制定安全規範">事先評估陌生環境的安全風險，制定安全規範</label><br>
+      <label><input type="checkbox" name="control_man6" value="與當地警方或保全單位合作，建立應變機制">與當地警方或保全單位合作，建立應變機制</label><br>
+      <label><input type="checkbox" name="control_man6" value="要求員工定時回報位置與狀況">要求員工定時回報位置與狀況</label>
+
+      <p><em>個人防護：</em></p>
+      <label><input type="checkbox" name="control_per6" value="配發求救哨或個人警報器">配發求救哨或個人警報器</label><br>
+      <label><input type="checkbox" name="control_per6" value="瞭解當地環境的緊急聯絡資訊">瞭解當地環境的緊急聯絡資訊</label><br>
+      <label><input type="checkbox" name="control_per6" value="避免向陌生人透露個人行程">避免向陌生人透露個人行程</label>
+
+  <p>應增加或修正措施：
+  <input type="text" name="suggestion1" placeholder="請填寫建議措施"></p>
+    </div>
+      <div id="noDetails6" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng6_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail6_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man6_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail6_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per6_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail6_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion6_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 問題 7：頁面 8 -->
+  <div class="page" id="page8">
+    <div class="question-group">
+      <h2>問題 7</h2>
+      <p>自身之工作是否涉及現金交易、運送或處理貴重物品？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability7" value="適用" onclick="handleApplicability(7, true)"> 適用</label>
+        <label><input type="radio" name="applicability7" value="不適用" onclick="handleApplicability(7, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection7" style="display:none;">
+        <div class="options" id="yesNoOptions7">
+          <label><input type="radio" name="q7" value="是" onclick="toggleDetails(7, true)"> 是</label>
+          <label><input type="radio" name="q7" value="否" onclick="toggleDetails(7, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails7" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk7[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk7[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk7[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk7[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk7[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility7" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility7" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility7" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity7" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity7" value="中度"> 中度</label>
+          <label><input type="radio" name="severity7" value="輕度"> 輕度</label>
+        </p>
+      <p><strong>現有控制措施：</strong></p>
+      <p><em>工程控制：</em></p>
+      <label><input type="checkbox" name="control_eng7" value="強化金庫、收銀台與運鈔區的安全設備">強化金庫、收銀台與運鈔區的安全設備</label><br>
+      <label><input type="checkbox" name="control_eng7" value="設置自動點鈔機，減少手工交易時間">設置自動點鈔機，減少手工交易時間</label><br>
+      <label><input type="checkbox" name="control_eng7" value="增設監視器並與警報系統連動">增設監視器並與警報系統連動</label>
+
+      <p><em>管理控制：</em></p>
+      <label><input type="checkbox" name="control_man7" value="限制高額現金存放時間，定期清點並存入銀行">限制高額現金存放時間，定期清點並存入銀行</label><br>
+      <label><input type="checkbox" name="control_man7" value="設計非固定運鈔路線，避免成為固定目標">設計非固定運鈔路線，避免成為固定目標</label><br>
+      <label><input type="checkbox" name="control_man7" value="提供安全交易培訓，教導員工應對搶劫事件">提供安全交易培訓，教導員工應對搶劫事件</label>
+
+      <p><em>個人防護：</em></p>
+      <label><input type="checkbox" name="control_per7" value="配戴防護背心或防護包，以保護重要文件或現金">配戴防護背心或防護包，以保護重要文件或現金</label><br>
+      <label><input type="checkbox" name="control_per7" value="遇到危險時，避免與歹徒正面衝突，優先保護自身安全">遇到危險時，避免與歹徒正面衝突，優先保護自身安全</label><br>
+      <label><input type="checkbox" name="control_per7" value="與同事輪流執行高風險任務，避免固定人員成為目標">與同事輪流執行高風險任務，避免固定人員成為目標</label>
+
+  <p>應增加或修正措施：
+  <input type="text" name="suggestion1" placeholder="請填寫建議措施"></p>
+ </div>
+      <div id="noDetails7" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng7_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail7_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man7_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail7_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per7_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail7_no" placeholder="請填寫個人防護措施">
+        </p>
+  <p>應增加或修正措施：</p>
+  <input type="text" name="suggestion1" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 問題 8：頁面 9 -->
+  <div class="page" id="page9">
+    <div class="question-group">
+      <h2>問題 8</h2>
+      <p>自身之工作是否為直接面對群眾之第一線服務工作？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability8" value="適用" onclick="handleApplicability(8, true)"> 適用</label>
+        <label><input type="radio" name="applicability8" value="不適用" onclick="handleApplicability(8, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection8" style="display:none;">
+        <div class="options" id="yesNoOptions8">
+          <label><input type="radio" name="q8" value="是" onclick="toggleDetails(8, true)"> 是</label>
+          <label><input type="radio" name="q8" value="否" onclick="toggleDetails(8, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails8" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk8[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk8[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk8[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk8[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk8[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility8" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility8" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility8" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity8" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity8" value="中度"> 中度</label>
+          <label><input type="radio" name="severity8" value="輕度"> 輕度</label>
+        </p>
+      <p><strong>現有控制措施：</strong></p>
+      <p><em>工程控制：</em></p>
+      <label><input type="checkbox" name="control_eng8" value="設立員工與顧客之間的隔離屏障">設立員工與顧客之間的隔離屏障（如銀行櫃檯、便利商店安全玻璃）</label><br>
+      <label><input type="checkbox" name="control_eng8" value="安裝緊急警報按鈕，確保快速求助">安裝緊急警報按鈕，確保快速求助</label><br>
+      <label><input type="checkbox" name="control_eng8" value="增設監視錄影設備，以防止不當行為">增設監視錄影設備，以防止不當行為</label>
+
+      <p><em>管理控制：</em></p>
+      <label><input type="checkbox" name="control_man8" value="培訓員工應對難纏客戶的技巧，降低衝突風險">培訓員工應對難纏客戶的技巧，降低衝突風險</label><br>
+      <label><input type="checkbox" name="control_man8" value="訂立客戶服務守則，禁止騷擾或暴力行為">訂立客戶服務守則，禁止騷擾或暴力行為</label><br>
+      <label><input type="checkbox" name="control_man8" value="設立輪班制度，確保單獨工作的時間最短">設立輪班制度，確保單獨工作的時間最短</label>
+
+      <p><em>個人防護：</em></p>
+      <label><input type="checkbox" name="control_per8" value="教導員工如何識別潛在危險人物">教導員工如何識別潛在危險人物</label><br>
+      <label><input type="checkbox" name="control_per8" value="讓員工熟悉如何使用求助設備（如警報器）">讓員工熟悉如何使用求助設備（如警報器）</label><br>
+      <label><input type="checkbox" name="control_per8" value="確保員工有逃生路線，以便在必要時迅速撤離">確保員工有逃生路線，以便在必要時迅速撤離</label>
+
+  <p>應增加或修正措施：
+  <input type="text" name="suggestion1" placeholder="請填寫建議措施"></p>
+      </div>
+      <div id="noDetails8" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng8_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail8_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man8_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail8_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per8_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail8_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>應增加或修正相關措施：
+          <input type="text" name="suggestion8_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 問題 9：頁面 10 -->
+  <div class="page" id="page10">
+    <div class="question-group">
+      <h2>問題 9</h2>
+      <p>自身之工作是否會與酗酒、毒癮或精神疾病之患者接觸？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability9" value="適用" onclick="handleApplicability(9, true)"> 適用</label>
+        <label><input type="radio" name="applicability9" value="不適用" onclick="handleApplicability(9, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection9" style="display:none;">
+        <div class="options" id="yesNoOptions9">
+          <label><input type="radio" name="q9" value="是" onclick="toggleDetails(9, true)"> 是</label>
+          <label><input type="radio" name="q9" value="否" onclick="toggleDetails(9, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails9" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk9[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk9[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk9[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk9[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk9[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility9" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility9" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility9" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity9" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity9" value="中度"> 中度</label>
+          <label><input type="radio" name="severity9" value="輕度"> 輕度</label>
+        </p>
+      <p><strong>現有控制措施：</strong></p>
+      <p><em>工程控制：</em></p>
+      <label><input type="checkbox" name="control_eng9" value="在可能發生衝突的區域安裝監視器">在可能發生衝突的區域安裝監視器</label><br>
+      <label><input type="checkbox" name="control_eng9" value="設置緊急求助按鈕，確保快速聯繫保全或警方">設置緊急求助按鈕，確保快速聯繫保全或警方</label><br>
+      <label><input type="checkbox" name="control_eng9" value="提供防護裝置，如防護欄或安全玻璃">提供防護裝置，如防護欄或安全玻璃</label>
+
+      <p><em>管理控制：</em></p>
+      <label><input type="checkbox" name="control_man9" value="提供專業訓練，讓員工學習應對成癮者或精神疾病患者的方法">提供專業訓練，讓員工學習應對成癮者或精神疾病患者的方法</label><br>
+      <label><input type="checkbox" name="control_man9" value="與當地醫療單位合作，確保可快速處理突發狀況">與當地醫療單位合作，確保可快速處理突發狀況</label><br>
+      <label><input type="checkbox" name="control_man9" value="設立輪班制度，避免單獨應對高風險人員">設立輪班制度，避免單獨應對高風險人員</label>
+
+      <p><em>個人防護：</em></p>
+      <label><input type="checkbox" name="control_per9" value="教導員工保持安全距離，避免過度接近潛在危險者">教導員工保持安全距離，避免過度接近潛在危險者</label><br>
+      <label><input type="checkbox" name="control_per9" value="隨身攜帶警報器，以便遇險時立即求助">隨身攜帶警報器，以便遇險時立即求助</label><br>
+      <label><input type="checkbox" name="control_per9" value="熟悉應變計畫，確保能迅速撤離現場">熟悉應變計畫，確保能迅速撤離現場</label>
+
+  <p>應增加或修正措施：
+  <input type="text" name="suggestion1" placeholder="請填寫建議措施"></p>
+      </div>
+      <div id="noDetails9" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng9_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail9_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man9_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail9_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per9_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail9_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion9_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 問題 10：頁面 11 -->
+  <div class="page" id="page11">
+    <div class="question-group">
+      <h2>問題 10</h2>
+      <p>自身之工作是否需接觸絕望或恐懼或亟需被關懷照顧者？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability10" value="適用" onclick="handleApplicability(10, true)"> 適用</label>
+        <label><input type="radio" name="applicability10" value="不適用" onclick="handleApplicability(10, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection10" style="display:none;">
+        <div class="options" id="yesNoOptions10">
+          <label><input type="radio" name="q10" value="是" onclick="toggleDetails(10, true)"> 是</label>
+          <label><input type="radio" name="q10" value="否" onclick="toggleDetails(10, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails10" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk10[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk10[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk10[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk10[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk10[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility10" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility10" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility10" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity10" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity10" value="中度"> 中度</label>
+          <label><input type="radio" name="severity10" value="輕度"> 輕度</label>
+        </p>
+      <p><strong>現有控制措施：</strong></p>
+      <p><em>工程控制：</em></p>
+      <label><input type="checkbox" name="control_eng10" value="提供心理諮詢空間，降低突發事件發生的機率">提供心理諮詢空間，降低突發事件發生的機率</label><br>
+      <label><input type="checkbox" name="control_eng10" value="增設監視設備與安全通道，防止患者失控傷人">增設監視設備與安全通道，防止患者失控傷人</label><br>
+      <label><input type="checkbox" name="control_eng10" value="設立受害者專屬保護區，提供安全協助">設立受害者專屬保護區，提供安全協助</label>
+
+      <p><em>管理控制：</em></p>
+      <label><input type="checkbox" name="control_man10" value="提供心理健康應對訓練，讓員工學習安撫激動對象">提供心理健康應對訓練，讓員工學習如何安撫激動對象</label><br>
+      <label><input type="checkbox" name="control_man10" value="設立危機處理專員，確保事件發生時能迅速應變">設立危機處理專員，確保事件發生時能迅速應變</label><br>
+      <label><input type="checkbox" name="control_man10" value="與當地社會服務單位合作，提供進一步的支持">與當地社會服務單位合作，提供進一步的支持</label>
+
+      <p><em>個人防護：</em></p>
+      <label><input type="checkbox" name="control_per10" value="教導員工使用非暴力溝通技巧，降低衝突發生的可能性">教導員工使用非暴力溝通技巧，降低衝突發生的可能性</label><br>
+      <label><input type="checkbox" name="control_per10" value="確保員工了解如何在危險情境下保護自己">確保員工了解如何在危險情境下保護自己</label><br>
+      <label><input type="checkbox" name="control_per10" value="配發隨身求救設備，提高個人安全">配發隨身求救設備，提高個人安全</label>
+
+  <p>應增加或修正措施：
+  <input type="text" name="suggestion1" placeholder="請填寫建議措施"></p>
+</div>
+      <div id="noDetails10" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng10_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail10_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man10_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail10_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per10_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail10_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion10_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 問題 11：頁面 12 -->
+  <div class="page" id="page12">
+    <div class="question-group">
+      <h2>問題 11</h2>
+      <p>自身當中是否有自行通報因私人關係遭受不法侵害威脅者或為家庭暴力受害者？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability11" value="適用" onclick="handleApplicability(11, true)"> 適用</label>
+        <label><input type="radio" name="applicability11" value="不適用" onclick="handleApplicability(11, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection11" style="display:none;">
+        <div class="options" id="yesNoOptions11">
+          <label><input type="radio" name="q11" value="是" onclick="toggleDetails(11, true)"> 是</label>
+          <label><input type="radio" name="q11" value="否" onclick="toggleDetails(11, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails11" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk11[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk11[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk11[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk11[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk11[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility11" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility11" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility11" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity11" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity11" value="中度"> 中度</label>
+          <label><input type="radio" name="severity11" value="輕度"> 輕度</label>
+        </p>
+      <p><strong>現有控制措施：</strong></p>
+      <p><em>工程控制：</em></p>
+      <label><input type="checkbox" name="control_eng11" value="提供受害者私人安全通道，確保其能安全進出職場">提供受害者私人安全通道，確保其能安全進出職場</label><br>
+      <label><input type="checkbox" name="control_eng11" value="增設門禁系統，防止未授權人員進入工作區域">增設門禁系統，防止未授權人員進入工作區域</label><br>
+      <label><input type="checkbox" name="control_eng11" value="監視系統與保全巡邏強化，提供即時防護">監視系統與保全巡邏強化，提供即時防護</label>
+
+      <p><em>管理控制：</em></p>
+      <label><input type="checkbox" name="control_man11" value="訂立內部支援機制，確保受害員工可獲得保護">訂立內部支援機制，確保受害員工可獲得保護</label><br>
+      <label><input type="checkbox" name="control_man11" value="為受害者提供彈性工作安排，如遠端辦公或換班制">為受害者提供彈性工作安排，如遠端辦公或換班制</label><br>
+      <label><input type="checkbox" name="control_man11" value="協助受害者申請法律保護令">協助受害者申請法律保護令</label>
+
+      <p><em>個人防護：</em></p>
+      <label><input type="checkbox" name="control_per11" value="建議受害者改變日常行程，減少遭遇跟蹤者的機會">建議受害者改變日常行程，減少遭遇跟蹤者的機會</label><br>
+      <label><input type="checkbox" name="control_per11" value="提供心理支持與法律諮詢服務">提供心理支持與法律諮詢服務</label><br>
+      <label><input type="checkbox" name="control_per11" value="隨時攜帶求救裝置，並與可信賴同事保持聯繫">隨時攜帶求救裝置，並與可信賴同事保持聯繫</label>
+
+  <p>應增加或修正措施：
+  <input type="text" name="suggestion1" placeholder="請填寫建議措施"></p>
+</div>
+      <div id="noDetails11" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng11_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail11_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man11_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail11_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per11_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail11_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion11_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 問題 12：頁面 13 -->
+  <div class="page" id="page13">
+    <div class="question-group">
+      <h2>問題 12</h2>
+      <p>新進勞工是否有尚未接受職場不法侵害預防教育訓練者？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability12" value="適用" onclick="handleApplicability(12, true)"> 適用</label>
+        <label><input type="radio" name="applicability12" value="不適用" onclick="handleApplicability(12, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection12" style="display:none;">
+        <div class="options" id="yesNoOptions12">
+          <label><input type="radio" name="q12" value="是" onclick="toggleDetails(12, true)"> 是</label>
+          <label><input type="radio" name="q12" value="否" onclick="toggleDetails(12, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails12" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk12[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk12[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk12[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk12[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk12[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility12" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility12" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility12" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity12" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity12" value="中度"> 中度</label>
+          <label><input type="radio" name="severity12" value="輕度"> 輕度</label>
+        </p>
+      <p><strong>現有控制措施：</strong></p>
+      <p><em>工程控制：</em></p>
+      <label><input type="checkbox" name="control_eng12" value="設立培訓中心，確保新進員工能接受完整訓練">設立培訓中心，確保新進員工能接受完整訓練</label><br>
+      <label><input type="checkbox" name="control_eng12" value="提供學習平台，讓員工可隨時獲取安全資訊">提供學習平台，讓員工可隨時獲取安全資訊</label><br>
+      <label><input type="checkbox" name="control_eng12" value="設置監視器，降低不法行為發生機率">設置監視器，降低不法行為發生機率</label>
+
+      <p><em>管理控制：</em></p>
+      <label><input type="checkbox" name="control_man12" value="強制要求新員工完成職場安全與不法侵害預防課程">強制要求新員工完成職場安全與不法侵害預防課程</label><br>
+      <label><input type="checkbox" name="control_man12" value="設立導師制度，確保新進員工有資深員工指導">設立導師制度，確保新進員工有資深員工指導</label><br>
+      <label><input type="checkbox" name="control_man12" value="建立匿名檢舉管道，讓新員工能安全反映問題">建立匿名檢舉管道，讓新員工能安全反映問題</label>
+
+      <p><em>個人防護：</em></p>
+      <label><input type="checkbox" name="control_per12" value="讓員工熟悉求助管道與法律保障">讓員工熟悉求助管道與法律保障</label><br>
+      <label><input type="checkbox" name="control_per12" value="教導員工如何應對不當行為與騷擾">教導員工如何應對不當行為與騷擾</label><br>
+      <label><input type="checkbox" name="control_per12" value="建立員工支援小組，促進團隊安全感">建立員工支援小組，促進團隊安全感</label>
+
+  <p>應增加或修正措施：
+  <input type="text" name="suggestion1" placeholder="請填寫建議措施"></p>
+      </div>
+      <div id="noDetails12" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng12_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail12_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man12_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail12_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per12_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail12_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion12_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 問題 13：頁面 14 -->
+  <div class="page" id="page14">
+    <div class="question-group">
+      <h2>問題 13</h2>
+      <p>工作場所是否位於治安不佳或交通不便之偏遠地區？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability13" value="適用" onclick="handleApplicability(13, true)"> 適用</label>
+        <label><input type="radio" name="applicability13" value="不適用" onclick="handleApplicability(13, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection13" style="display:none;">
+        <div class="options" id="yesNoOptions13">
+          <label><input type="radio" name="q13" value="是" onclick="toggleDetails(13, true)"> 是</label>
+          <label><input type="radio" name="q13" value="否" onclick="toggleDetails(13, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails13" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk13[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk13[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk13[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk13[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk13[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility13" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility13" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility13" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity13" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity13" value="中度"> 中度</label>
+          <label><input type="radio" name="severity13" value="輕度"> 輕度</label>
+        </p>
+      <p><strong>現有控制措施：</strong></p>
+      <p><em>工程控制：</em></p>
+      <label><input type="checkbox" name="control_eng13" value="增設監視設備與緊急警報系統">增設監視設備與緊急警報系統</label><br>
+      <label><input type="checkbox" name="control_eng13" value="設立圍牆或門禁機制，限制未授權人員進入">設立圍牆或門禁機制，限制未授權人員進入</label><br>
+      <label><input type="checkbox" name="control_eng13" value="強化夜間照明與安全通道設置">強化夜間照明與安全通道設置</label>
+
+      <p><em>管理控制：</em></p>
+      <label><input type="checkbox" name="control_man13" value="提供員工安全接駁服務或交通補助">提供員工安全接駁服務或交通補助</label><br>
+      <label><input type="checkbox" name="control_man13" value="建立與當地警方或保全公司合作的應變機制">建立與當地警方或保全公司合作的應變機制</label><br>
+      <label><input type="checkbox" name="control_man13" value="強制要求夜間工作者報平安機制">強制要求夜間工作者報平安機制</label>
+
+      <p><em>個人防護：</em></p>
+      <label><input type="checkbox" name="control_per13" value="建議員工避免單獨行動，結伴上下班">建議員工避免單獨行動，結伴上下班</label><br>
+      <label><input type="checkbox" name="control_per13" value="隨時攜帶個人警報器或防身用品">隨時攜帶個人警報器或防身用品</label><br>
+      <label><input type="checkbox" name="control_per13" value="讓員工熟悉職場周邊的安全路線與避難地點">讓員工熟悉職場周邊的安全路線與避難地點</label>
+
+  <p>應增加或修正措施：
+  <input type="text" name="suggestion1" placeholder="請填寫建議措施"></p>
+      </div>
+      <div id="noDetails13" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng13_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail13_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man13_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail13_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per13_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail13_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion13_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 問題 14：頁面 15 -->
+  <div class="page" id="page15">
+    <div class="question-group">
+      <h2>問題 14</h2>
+      <p>工作環境中是否有讓施暴者隱藏的地方？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability14" value="適用" onclick="handleApplicability(14, true)"> 適用</label>
+        <label><input type="radio" name="applicability14" value="不適用" onclick="handleApplicability(14, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection14" style="display:none;">
+        <div class="options" id="yesNoOptions14">
+          <label><input type="radio" name="q14" value="是" onclick="toggleDetails(14, true)"> 是</label>
+          <label><input type="radio" name="q14" value="否" onclick="toggleDetails(14, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails14" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk14[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk14[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk14[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk14[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk14[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility14" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility14" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility14" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity14" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity14" value="中度"> 中度</label>
+          <label><input type="radio" name="severity14" value="輕度"> 輕度</label>
+        </p>
+      <p><strong>現有控制措施：</strong></p>
+      <p><em>工程控制：</em></p>
+      <label><input type="checkbox" name="control_eng14" value="改善工作環境設計，減少死角與隱蔽空間">改善工作環境設計，減少死角與隱蔽空間</label><br>
+      <label><input type="checkbox" name="control_eng14" value="安裝廣角監視攝影機，提高可視範圍">安裝廣角監視攝影機，提高可視範圍</label><br>
+      <label><input type="checkbox" name="control_eng14" value="增強公共區域與廁所的照明設備">增強公共區域與廁所的照明設備</label>
+
+      <p><em>管理控制：</em></p>
+      <label><input type="checkbox" name="control_man14" value="定期進行環境安全檢查，確保隱藏區域最少化">定期進行環境安全檢查，確保隱藏區域最少化</label><br>
+      <label><input type="checkbox" name="control_man14" value="訂立明確的安全區域規範，禁止員工擅自進入封閉區域">訂立明確的安全區域規範，禁止員工擅自進入封閉區域</label><br>
+      <label><input type="checkbox" name="control_man14" value="設立匿名舉報機制，鼓勵員工反映安全隱憂">設立匿名舉報機制，鼓勵員工反映安全隱憂</label>
+
+      <p><em>個人防護：</em></p>
+      <label><input type="checkbox" name="control_per14" value="讓員工養成警覺性，避免單獨進入封閉空間">讓員工養成警覺性，避免單獨進入封閉空間</label><br>
+      <label><input type="checkbox" name="control_per14" value="建議員工使用公共區域，而非偏僻區域休息">建議員工使用公共區域，而非偏僻區域休息</label><br>
+      <label><input type="checkbox" name="control_per14" value="熟悉安全撤離計畫，確保可快速離開危險區域">熟悉安全撤離計畫，確保可快速離開危險區域</label>
+
+  <p>應增加或修正措施：
+  <input type="text" name="suggestion1" placeholder="請填寫建議措施"></p>
+    </div>      <div id="noDetails14" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng14_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail14_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man14_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail14_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per14_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail14_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion14_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 問題 15：頁面 16 -->
+  <div class="page" id="page16">
+    <div class="question-group">
+      <h2>問題 15</h2>
+      <p>離開工作場所後，是否可能遭遇因執行職務所致之不法侵害行為？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability15" value="適用" onclick="handleApplicability(15, true)"> 適用</label>
+        <label><input type="radio" name="applicability15" value="不適用" onclick="handleApplicability(15, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection15" style="display:none;">
+        <div class="options" id="yesNoOptions15">
+          <label><input type="radio" name="q15" value="是" onclick="toggleDetails(15, true)"> 是</label>
+          <label><input type="radio" name="q15" value="否" onclick="toggleDetails(15, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails15" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk15[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk15[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk15[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk15[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk15[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility15" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility15" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility15" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity15" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity15" value="中度"> 中度</label>
+          <label><input type="radio" name="severity15" value="輕度"> 輕度</label>
+        </p>
+      <p><strong>現有控制措施：</strong></p>
+      <p><em>工程控制：</em></p>
+      <label><input type="checkbox" name="control_eng5" value="增強夜間照明與監視系統">增強夜間照明與監視系統</label><br>
+      <label><input type="checkbox" name="control_eng5" value="設置保全巡邏機制">設置保全巡邏機制</label><br>
+      <label><input type="checkbox" name="control_eng5" value="提供夜班工作者安全接送服務">提供夜班工作者安全接送服務</label>
+
+      <p><em>管理控制：</em></p>
+      <label><input type="checkbox" name="control_man5" value="安排輪班，確保夜間工作至少兩人同行">安排輪班，確保夜間工作至少兩人同行</label><br>
+      <label><input type="checkbox" name="control_man5" value="設立夜間安全報到制度，確保員工定期回報安全狀況">設立夜間安全報到制度，確保員工定期回報安全狀況</label><br>
+      <label><input type="checkbox" name="control_man5" value="培訓員工應對夜間突發狀況的應變能力">培訓員工應對夜間突發狀況的應變能力</label>
+
+      <p><em>個人防護：</em></p>
+      <label><input type="checkbox" name="control_per5" value="結伴上下班，避免單獨行動">結伴上下班，避免單獨行動</label><br>
+      <label><input type="checkbox" name="control_per5" value="保持手機充電且開啟定位功能">保持手機充電且開啟定位功能</label><br>
+      <label><input type="checkbox" name="control_per5" value="熟悉公司安全避難點">熟悉公司安全避難點</label>
+  <p>應增加或修正措施：
+  <input type="text" name="suggestion1" placeholder="請填寫建議措施"></p>
+      </div>
+      <div id="noDetails15" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng15_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail15_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man15_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail15_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per15_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail15_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion15_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 問題 16：頁面 17 -->
+  <div class="page" id="page17">
+    <div class="question-group">
+      <h2>問題 16</h2>
+      <p>組織內是否曾發生主管或勞工遭受同事(含上司)不當言行之對待？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability16" value="適用" onclick="handleApplicability(16, true)"> 適用</label>
+        <label><input type="radio" name="applicability16" value="不適用" onclick="handleApplicability(16, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection16" style="display:none;">
+        <div class="options" id="yesNoOptions16">
+          <label><input type="radio" name="q16" value="是" onclick="toggleDetails(16, true)"> 是</label>
+          <label><input type="radio" name="q16" value="否" onclick="toggleDetails(16, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails16" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk16[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk16[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk16[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk16[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk16[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility16" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility16" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility16" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity16" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity16" value="中度"> 中度</label>
+          <label><input type="radio" name="severity16" value="輕度"> 輕度</label>
+        </p>
+      <p><strong>現有控制措施：</strong></p>
+      <p><em>工程控制：</em></p>
+      <label><input type="checkbox" name="control_eng16" value="在辦公室與公共區域設置監視器，防止不當行為">在辦公室與公共區域設置監視器，防止不當行為</label><br>
+      <label><input type="checkbox" name="control_eng16" value="設立員工申訴信箱，確保受害者能匿名反映問題">設立員工申訴信箱，確保受害者能匿名反映問題</label><br>
+      <label><input type="checkbox" name="control_eng16" value="提供隔音洽談室，讓受害者可安全地向HR舉報問題">提供隔音洽談室，讓受害者可安全地向 HR 舉報問題</label>
+
+      <p><em>管理控制：</em></p>
+      <label><input type="checkbox" name="control_man16" value="訂立反霸凌與騷擾政策，定期向員工宣導">訂立「反霸凌與騷擾政策」，定期向員工宣導</label><br>
+      <label><input type="checkbox" name="control_man16" value="設立獨立調查小組，確保舉報案件可公正處理">設立獨立調查小組，確保舉報案件可公正處理</label><br>
+      <label><input type="checkbox" name="control_man16" value="提供心理諮詢服務，讓受害者獲得專業輔導">提供心理諮詢服務，讓受害者獲得專業輔導</label>
+
+      <p><em>個人防護：</em></p>
+      <label><input type="checkbox" name="control_per16" value="鼓勵員工記錄不當言行，作為未來檢舉證據">鼓勵員工記錄不當言行，作為未來檢舉證據</label><br>
+      <label><input type="checkbox" name="control_per16" value="提供員工法律支援，讓其了解自身權益">提供員工法律支援，讓其了解自身權益</label><br>
+      <label><input type="checkbox" name="control_per16" value="建立支持團體，讓受害者獲得同事支持">建立支持團體，讓受害者獲得同事支持</label>
+        <p>應增加或修正相關措施：
+          <input type="text" name="suggestion16" placeholder="請填寫建議措施">
+        </p>
+      </div>
+      <div id="noDetails16" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng16_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail16_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man16_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail16_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per16_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail16_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion16_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  
+  <!-- 問題 17 -->
+  <div class="page" id="page18">
+    <div class="question-group">
+      <h2>問題 17</h2>
+      <p>是否有無法接受不同性別、年齡、國籍或宗教信仰之勞工？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability17" value="適用" onclick="handleApplicability(17, true)"> 適用</label>
+        <label><input type="radio" name="applicability17" value="不適用" onclick="handleApplicability(17, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection17" style="display:none;">
+        <div class="options" id="yesNoOptions17">
+          <label><input type="radio" name="q17" value="是" onclick="toggleDetails(17, true)"> 是</label>
+          <label><input type="radio" name="q17" value="否" onclick="toggleDetails(17, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails17" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk17[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk17[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk17[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk17[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk17[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility17" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility17" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility17" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity17" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity17" value="中度"> 中度</label>
+          <label><input type="radio" name="severity17" value="輕度"> 輕度</label>
+        </p>
+      <p><strong>→現有控制措施：</strong></p>
+      <p><em>工程控制：</em></p>
+      <label><input type="checkbox" name="control_eng17" value="設立匿名檢舉機制，確保受害者可安全反映問題">設立匿名檢舉機制，確保受害者可安全反映問題</label><br>
+      <label><input type="checkbox" name="control_eng17" value="設置多元文化標語與教育海報，營造包容職場文化">設置多元文化標語與教育海報，營造包容職場文化</label><br>
+      <label><input type="checkbox" name="control_eng17" value="在員工餐廳或休息區提供符合不同宗教信仰的選項">在員工餐廳或休息區提供符合不同宗教信仰的選項</label>
+
+      <p><em>管理控制：</em></p>
+      <label><input type="checkbox" name="control_man17" value="訂定職場多元共融（DEI）政策，明確禁止歧視">訂定「職場多元共融（DEI）政策」，明確禁止歧視</label><br>
+      <label><input type="checkbox" name="control_man17" value="提供DEI訓練，讓全體員工理解多元文化的價值">提供 DEI 訓練，讓全體員工理解多元文化的價值</label><br>
+      <label><input type="checkbox" name="control_man17" value="設立內部溝通機制，確保不同背景的員工能自由發表意見">設立內部溝通機制，確保不同背景的員工能自由發表意見</label>
+
+      <p><em>個人防護：</em></p>
+      <label><input type="checkbox" name="control_per17" value="讓員工了解如何應對職場歧視並尋求法律支援">讓員工了解如何應對職場歧視並尋求法律支援</label><br>
+      <label><input type="checkbox" name="control_per17" value="鼓勵不同族群員工互相交流，促進理解與尊重">鼓勵不同族群的員工互相交流，促進理解與尊重</label><br>
+      <label><input type="checkbox" name="control_per17" value="提供受害者心理支持與法律諮詢">提供受害者心理支持與法律諮詢</label>
+        <p>應增加或修正相關措施：
+          <input type="text" name="suggestion17" placeholder="請填寫建議措施">
+        </p>
+      </div>
+      <div id="noDetails17" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng17_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail17_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man17_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail17_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per17_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail17_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion17_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 問題 18 -->
+  <div class="page" id="page19">
+    <div class="question-group">
+      <h2>問題 18</h2>
+      <p>是否有同仁之離職或請求調職原因源於職場不法侵害事件之發生？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability18" value="適用" onclick="handleApplicability(18, true)"> 適用</label>
+        <label><input type="radio" name="applicability18" value="不適用" onclick="handleApplicability(18, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection18" style="display:none;">
+        <div class="options" id="yesNoOptions18">
+          <label><input type="radio" name="q18" value="是" onclick="toggleDetails(18, true)"> 是</label>
+          <label><input type="radio" name="q18" value="否" onclick="toggleDetails(18, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails18" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk18[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk18[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk18[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk18[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk18[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility18" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility18" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility18" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity18" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity18" value="中度"> 中度</label>
+          <label><input type="radio" name="severity18" value="輕度"> 輕度</label>
+        </p>
+      <p><strong>現有控制措施：</strong></p>
+      <p><em>工程控制：</em></p>
+      <label><input type="checkbox" name="control_eng18" value="設置職場文化調查機制，定期評估員工滿意度">設置職場文化調查機制，定期評估員工滿意度</label><br>
+      <label><input type="checkbox" name="control_eng18" value="在辦公室內增設HR直接管理的申訴信箱">在辦公室內增設 HR 直接管理的申訴信箱</label><br>
+      <label><input type="checkbox" name="control_eng18" value="提供員工休息空間，讓員工在心理壓力過大時能短暫放鬆">提供員工休息空間，讓員工在心理壓力過大時能短暫放鬆</label>
+
+      <p><em>管理控制：</em></p>
+      <label><input type="checkbox" name="control_man18" value="訂立反霸凌與不當行為政策，確保管理層執行到位">訂立「反霸凌與不當行為政策」，確保管理層執行到位</label><br>
+      <label><input type="checkbox" name="control_man18" value="在離職訪談中加入對職場不法侵害的調查">在離職訪談中加入對職場不法侵害的調查</label><br>
+      <label><input type="checkbox" name="control_man18" value="設立調職支援機制，確保受害者不會被迫離職">設立調職支援機制，確保受害者不會被迫離職</label>
+
+      <p><em>個人防護：</em></p>
+      <label><input type="checkbox" name="control_per18" value="提供心理諮詢服務，讓受害者能妥善處理壓力">提供心理諮詢服務，讓受害者能妥善處理壓力</label><br>
+      <label><input type="checkbox" name="control_per18" value="鼓勵員工勇於舉報不當行為，保護其他同事免受影響">鼓勵員工勇於舉報不當行為，保護其他同事免受影響</label><br>
+      <label><input type="checkbox" name="control_per18" value="讓員工了解如何透過內部機制尋求調職或部門支援">讓員工了解如何透過內部機制尋求調職或部門支援</label>
+        <p>應增加或修正相關措施：
+          <input type="text" name="suggestion18" placeholder="請填寫建議措施">
+        </p>
+      </div>
+      <div id="noDetails18" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng18_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail18_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man18_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail18_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per18_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail18_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion18_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 問題 19 -->
+  <div class="page" id="page20">
+    <div class="question-group">
+      <h2>問題 19</h2>
+      <p>是否有被同仁排擠或工作適應不良之勞工？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability19" value="適用" onclick="handleApplicability(19, true)"> 適用</label>
+        <label><input type="radio" name="applicability19" value="不適用" onclick="handleApplicability(19, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection19" style="display:none;">
+        <div class="options" id="yesNoOptions19">
+          <label><input type="radio" name="q19" value="是" onclick="toggleDetails(19, true)"> 是</label>
+          <label><input type="radio" name="q19" value="否" onclick="toggleDetails(19, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails19" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk19[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk19[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk19[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk19[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk19[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility19" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility19" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility19" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity19" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity19" value="中度"> 中度</label>
+          <label><input type="radio" name="severity19" value="輕度"> 輕度</label>
+        </p>
+      <p><strong>現有控制措施：</strong></p>
+      <p><em>工程控制：</em></p>
+      <label><input type="checkbox" name="control_eng19" value="設置內部匿名舉報系統，讓受害者能安全反映問題">設置內部匿名舉報系統，讓受害者能安全反映問題</label><br>
+      <label><input type="checkbox" name="control_eng19" value="在辦公空間設立開放式座位，促進員工間的互動與溝通">在辦公空間設立開放式座位，促進員工間的互動與溝通</label><br>
+      <label><input type="checkbox" name="control_eng19" value="設立員工專屬休息區，提供正向社交環境">設立員工專屬休息區，提供正向社交環境</label>
+
+      <p><em>管理控制：</em></p>
+      <label><input type="checkbox" name="control_man19" value="建立友善職場文化政策，確保每位員工都受到尊重">建立「友善職場文化」政策，確保每位員工都受到尊重</label><br>
+      <label><input type="checkbox" name="control_man19" value="透過員工關係調查，定期追蹤適應不良員工的情況">透過員工關係調查，定期追蹤適應不良員工的情況</label><br>
+      <label><input type="checkbox" name="control_man19" value="與新進員工進行定期面談，確保其能順利融入團隊">與新進員工進行定期面談，確保其能順利融入團隊</label>
+
+      <p><em>個人防護：</em></p>
+      <label><input type="checkbox" name="control_per19" value="提供適應力培訓，幫助員工提升社交與溝通能力">提供適應力培訓，幫助員工提升社交與溝通能力</label><br>
+      <label><input type="checkbox" name="control_per19" value="鼓勵員工參與公司內部活動，增加人際互動機會">鼓勵員工參與公司內部活動，增加人際互動機會</label><br>
+      <label><input type="checkbox" name="control_per19" value="讓員工了解如何應對排擠行為，並尋求HR或主管支援">讓員工了解如何應對排擠行為，並尋求 HR 或主管支援</label>
+        <p>應增加或修正相關措施：
+          <input type="text" name="suggestion19" placeholder="請填寫建議措施">
+        </p>
+      </div>
+      <div id="noDetails19" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng19_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail19_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man19_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail19_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per19_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail19_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion19_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 問題 20 -->
+  <div class="page" id="page21">
+    <div class="question-group">
+      <h2>問題 20</h2>
+      <p>內部是否有酗酒、毒癮之勞工？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability20" value="適用" onclick="handleApplicability(20, true)"> 適用</label>
+        <label><input type="radio" name="applicability20" value="不適用" onclick="handleApplicability(20, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection20" style="display:none;">
+        <div class="options" id="yesNoOptions20">
+          <label><input type="radio" name="q20" value="是" onclick="toggleDetails(20, true)"> 是</label>
+          <label><input type="radio" name="q20" value="否" onclick="toggleDetails(20, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails20" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk20[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk20[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk20[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk20[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk20[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility20" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility20" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility20" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity20" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity20" value="中度"> 中度</label>
+          <label><input type="radio" name="severity20" value="輕度"> 輕度</label>
+        </p>
+      <p><strong>現有控制措施：</strong></p>
+      <p><em>工程控制：</em></p>
+      <label><input type="checkbox" name="control_eng20" value="在工作場所內禁止酒精與非法藥物的使用">在工作場所內禁止酒精與非法藥物的使用</label><br>
+      <label><input type="checkbox" name="control_eng20" value="設立職場安全警報系統，防止員工酒後或吸毒後影響工作安全">設立職場安全警報系統，防止員工酒後或吸毒後影響工作安全</label><br>
+      <label><input type="checkbox" name="control_eng20" value="增加監視與安全巡邏，確保不發生違法行為">增加監視與安全巡邏，確保不發生違法行為</label>
+
+      <p><em>管理控制：</em></p>
+      <label><input type="checkbox" name="control_man20" value="設置員工健康管理機制，定期篩查高風險員工">設置員工健康管理機制，定期篩查高風險員工</label><br>
+      <label><input type="checkbox" name="control_man20" value="提供戒癮計畫，幫助有酗酒或毒癮問題的員工恢復">提供戒癮計畫，幫助有酗酒或毒癮問題的員工恢復</label><br>
+      <label><input type="checkbox" name="control_man20" value="訂定零容忍政策，對於違規行為進行適當處理">訂定「零容忍政策」，對於違規行為進行適當處理</label>
+
+      <p><em>個人防護：</em></p>
+      <label><input type="checkbox" name="control_per20" value="提供員工心理輔導，協助處理成癮相關問題">提供員工心理輔導，協助處理成癮相關問題</label><br>
+      <label><input type="checkbox" name="control_per20" value="鼓勵同事間互相監督與提醒，確保職場安全">鼓勵同事間互相監督與提醒，確保職場安全</label><br>
+      <label><input type="checkbox" name="control_per20" value="讓員工了解如何應對受酒精或毒品影響的同事">讓員工了解如何應對受酒精或毒品影響的同事</label>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion20" placeholder="請填寫建議措施">
+        </p>
+      </div>
+      <div id="noDetails20" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng20_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail20_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man20_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail20_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per20_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail20_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion20_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 問題 21 -->
+  <div class="page" id="page22">
+    <div class="question-group">
+      <h2>問題 21</h2>
+      <p>內部是否有情緒不穩定或精神疾患病史之勞工？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability21" value="適用" onclick="handleApplicability(21, true)"> 適用</label>
+        <label><input type="radio" name="applicability21" value="不適用" onclick="handleApplicability(21, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection21" style="display:none;">
+        <div class="options" id="yesNoOptions21">
+          <label><input type="radio" name="q21" value="是" onclick="toggleDetails(21, true)"> 是</label>
+          <label><input type="radio" name="q21" value="否" onclick="toggleDetails(21, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails21" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk21[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk21[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk21[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk21[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk21[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility21" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility21" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility21" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity21" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity21" value="中度"> 中度</label>
+          <label><input type="radio" name="severity21" value="輕度"> 輕度</label>
+        </p>
+      <p><strong>現有控制措施：</strong></p>
+      <p><em>工程控制：</em></p>
+      <label><input type="checkbox" name="control_eng21" value="設立心理健康支援中心，讓員工能定期獲得輔導">設立心理健康支援中心，讓員工能定期獲得輔導</label><br>
+      <label><input type="checkbox" name="control_eng21" value="在高壓工作環境中設置休息區，讓員工能減少壓力">在高壓工作環境中設置休息區，讓員工能減少壓力</label><br>
+      <label><input type="checkbox" name="control_eng21" value="增設辦公室安全門禁，防止情緒失控員工影響他人">增設辦公室安全門禁，防止情緒失控員工影響他人</label>
+
+      <p><em>管理控制：</em></p>
+      <label><input type="checkbox" name="control_man21" value="提供心理健康管理計畫，幫助員工應對情緒問題">提供心理健康管理計畫，幫助員工應對情緒問題</label><br>
+      <label><input type="checkbox" name="control_man21" value="設置專業顧問團隊，確保需要幫助的員工能獲得適當支援">設置專業顧問團隊，確保需要幫助的員工能獲得適當支援</label><br>
+      <label><input type="checkbox" name="control_man21" value="定期舉辦壓力管理與心理健康講座，提高員工自我調適能力">定期舉辦壓力管理與心理健康講座，提高員工自我調適能力</label>
+
+      <p><em>個人防護：</em></p>
+      <label><input type="checkbox" name="control_per21" value="教導員工如何處理情緒不穩定的同事，避免衝突升級">教導員工如何處理情緒不穩定的同事，避免衝突升級</label><br>
+      <label><input type="checkbox" name="control_per21" value="提供匿名求助管道，讓員工能安全地尋求支援">提供匿名求助管道，讓員工能安全地尋求支援</label><br>
+      <label><input type="checkbox" name="control_per21" value="鼓勵建立支持性工作環境，減少員工間的摩擦">鼓勵建立支持性工作環境，減少員工間的摩擦</label>
+        <p>應增加或修正相關措施：
+          <input type="text" name="suggestion21" placeholder="請填寫建議措施">
+        </p>
+      </div>
+      <div id="noDetails21" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng21_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail21_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man21_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail21_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per21_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail21_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion21_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 問題 22 -->
+  <div class="page" id="page23">
+    <div class="question-group">
+      <h2>問題 22</h2>
+      <p>內部是否有處於情緒低落、絕望或恐懼，亟需被關懷照顧之勞工？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability22" value="適用" onclick="handleApplicability(22, true)"> 適用</label>
+        <label><input type="radio" name="applicability22" value="不適用" onclick="handleApplicability(22, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection22" style="display:none;">
+        <div class="options" id="yesNoOptions22">
+          <label><input type="radio" name="q22" value="是" onclick="toggleDetails(22, true)"> 是</label>
+          <label><input type="radio" name="q22" value="否" onclick="toggleDetails(22, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails22" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk22[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk22[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk22[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk22[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk22[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility22" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility22" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility22" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity22" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity22" value="中度"> 中度</label>
+          <label><input type="radio" name="severity22" value="輕度"> 輕度</label>
+        </p>
+      <p><strong>現有控制措施：</strong></p>
+      <p><em>工程控制：</em></p>
+      <label><input type="checkbox" name="control_eng22" value="設立心理健康諮詢室，提供安全、隱密的求助空間">設立心理健康諮詢室，提供安全、隱密的求助空間</label><br>
+      <label><input type="checkbox" name="control_eng22" value="提供安靜放鬆區域，讓員工在壓力過大時能暫時舒緩情緒">提供安靜放鬆區域，讓員工在壓力過大時能暫時舒緩情緒</label><br>
+      <label><input type="checkbox" name="control_eng22" value="加裝監視與安全通報系統，確保突發事件能被及時發現">加裝監視與安全通報系統，確保突發事件能被及時發現</label>
+
+      <p><em>管理控制：</em></p>
+      <label><input type="checkbox" name="control_man22" value="設立心理健康計畫，提供定期心理測評與壓力管理課程">設立心理健康計畫，提供定期心理測評與壓力管理課程</label><br>
+      <label><input type="checkbox" name="control_man22" value="安排心理健康專員，主動關懷有情緒困擾的員工">安排心理健康專員，主動關懷有情緒困擾的員工</label><br>
+      <label><input type="checkbox" name="control_man22" value="培養主管與同事的心理急救能力，發現並支持情緒低落同事">培養主管與同事的「心理急救」能力，讓大家能發現並支持情緒低落的同事</label>
+
+      <p><em>個人防護：</em></p>
+      <label><input type="checkbox" name="control_per22" value="鼓勵員工加入心理支持團體，獲得同儕支持">鼓勵員工加入心理支持團體，獲得同儕支持</label><br>
+      <label><input type="checkbox" name="control_per22" value="提供24小時心理求助熱線，讓員工能隨時尋求幫助">提供 24 小時心理求助熱線，讓員工能隨時尋求幫助</label><br>
+      <label><input type="checkbox" name="control_per22" value="教導員工壓力管理技巧，減少因工作或個人問題導致的情緒崩潰">教導員工壓力管理技巧，減少因工作或個人問題導致的情緒崩潰</label>
+        <p>應增加或修正相關措施：
+          <input type="text" name="suggestion22" placeholder="請填寫建議措施">
+        </p>
+      </div>
+      <div id="noDetails22" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng22_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail22_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man22_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail22_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per22_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail22_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion22_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 問題 23 -->
+  <div class="page" id="page24">
+    <div class="question-group">
+      <h2>問題 23</h2>
+      <p>是否有超時工作，反應工作壓力大之勞工？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability23" value="適用" onclick="handleApplicability(23, true)"> 適用</label>
+        <label><input type="radio" name="applicability23" value="不適用" onclick="handleApplicability(23, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection23" style="display:none;">
+        <div class="options" id="yesNoOptions23">
+          <label><input type="radio" name="q23" value="是" onclick="toggleDetails(23, true)"> 是</label>
+          <label><input type="radio" name="q23" value="否" onclick="toggleDetails(23, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails23" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk23[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk23[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk23[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk23[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk23[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility23" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility23" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility23" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity23" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity23" value="中度"> 中度</label>
+          <label><input type="radio" name="severity23" value="輕度"> 輕度</label>
+        </p>
+      <p><strong>→現有控制措施：</strong></p>
+      <p><em>工程控制：</em></p>
+      <label><input type="checkbox" name="control_eng23" value="提供休息空間，讓員工能適時放鬆">提供休息空間，讓員工能適時放鬆</label><br>
+      <label><input type="checkbox" name="control_eng23" value="監測加班狀況，避免過度勞累造成情緒失控">監測加班狀況，避免過度勞累造成情緒失控</label><br>
+      <label><input type="checkbox" name="control_eng23" value="設置安全出口，確保員工可快速離開工作區域">設置安全出口，確保員工可快速離開工作區域</label>
+
+      <p><em>管理控制：</em></p>
+      <label><input type="checkbox" name="control_man23" value="訂定工時限制，避免過度加班影響健康">訂定工時限制，避免過度加班影響健康</label><br>
+      <label><input type="checkbox" name="control_man23" value="提供心理諮詢與壓力管理課程">提供心理諮詢與壓力管理課程</label><br>
+      <label><input type="checkbox" name="control_man23" value="定期檢查員工滿意度，確保工作環境不會產生壓力過載">定期檢查員工滿意度，確保工作環境不會產生壓力過載</label>
+
+      <p><em>個人防護：</em></p>
+      <label><input type="checkbox" name="control_per23" value="教導員工如何調適工作壓力，避免過勞影響健康">教導員工如何調適工作壓力，避免過勞影響健康</label><br>
+      <label><input type="checkbox" name="control_per23" value="鼓勵員工適時休息，確保精神狀況穩定">鼓勵員工適時休息，確保精神狀況穩定</label><br>
+      <label><input type="checkbox" name="control_per23" value="讓員工掌握時間管理技巧，以提升工作效率">讓員工掌握時間管理技巧，以提升工作效率</label>
+        <p>應增加或修正相關措施：
+          <input type="text" name="suggestion23" placeholder="請填寫建議措施">
+        </p>
+      </div>
+      <div id="noDetails23" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng23_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail23_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man23_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail23_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per23_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail23_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion23_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 問題 24 -->
+  <div class="page" id="page25">
+    <div class="question-group">
+      <h2>問題 24</h2>
+      <p>工作環境是否有空間擁擠，照明設備不足之問題？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability24" value="適用" onclick="handleApplicability(24, true)"> 適用</label>
+        <label><input type="radio" name="applicability24" value="不適用" onclick="handleApplicability(24, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection24" style="display:none;">
+        <div class="options" id="yesNoOptions24">
+          <label><input type="radio" name="q24" value="是" onclick="toggleDetails(24, true)"> 是</label>
+          <label><input type="radio" name="q24" value="否" onclick="toggleDetails(24, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails24" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk24[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk24[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk24[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk24[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk24[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>可能性：
+          <label><input type="radio" name="possibility24" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility24" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility24" value="極不可能"> 極不可能</label>
+        </p>
+        <p>嚴重性：
+          <label><input type="radio" name="severity24" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity24" value="中度"> 中度</label>
+          <label><input type="radio" name="severity24" value="輕度"> 輕度</label>
+        </p>
+      <p><strong>現有控制措施：</strong></p>
+      <p><em>工程控制：</em></p>
+      <label><input type="checkbox" name="control_eng24" value="改善空間規劃，減少擁擠與盲點">改善空間規劃，減少擁擠與盲點</label><br>
+      <label><input type="checkbox" name="control_eng24" value="增強照明設備，提高工作環境的可視性">增強照明設備，提高工作環境的可視性</label><br>
+      <label><input type="checkbox" name="control_eng24" value="設置緊急出口，確保安全撤離路線暢通">設置緊急出口，確保安全撤離路線暢通</label>
+
+      <p><em>管理控制：</em></p>
+      <label><input type="checkbox" name="control_man24" value="定期檢查並維護工作環境，確保符合安全標準">定期檢查並維護工作環境，確保符合安全標準</label><br>
+      <label><input type="checkbox" name="control_man24" value="讓員工參與環境安全評估，提高自主管理能力">讓員工參與環境安全評估，提高自主管理能力</label><br>
+      <label><input type="checkbox" name="control_man24" value="設立辦公區域安全規則，確保員工有足夠的個人空間">設立辦公區域安全規則，確保員工有足夠的個人空間</label>
+
+      <p><em>個人防護：</em></p>
+      <label><input type="checkbox" name="control_per24" value="教導員工在擁擠環境中如何保護自身安全">教導員工在擁擠環境中如何保護自身安全</label><br>
+      <label><input type="checkbox" name="control_per24" value="讓員工熟悉安全出口與逃生計畫">讓員工熟悉安全出口與逃生計畫</label><br>
+      <label><input type="checkbox" name="control_per24" value="配發個人警報器，提高個人安全意識">配發個人警報器，提高個人安全意識</label>
+        <p>應增加或修正相關措施：
+          <input type="text" name="suggestion24" placeholder="請填寫建議措施">
+        </p>
+      </div>
+      <div id="noDetails24" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng24_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail24_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man24_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail24_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per24_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail24_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion24_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 問題 25 -->
+  <div class="page" id="page26">
+    <div class="question-group">
+      <h2>問題 25</h2>
+      <p>工作場所是否未有相關管制措施？</p>
+      
+      <!-- 適用性選擇 -->
+      <div class="applicability-options">
+        <label><input type="radio" name="applicability25" value="適用" onclick="handleApplicability(25, true)"> 適用</label>
+        <label><input type="radio" name="applicability25" value="不適用" onclick="handleApplicability(25, false)"> 不適用</label>
+      </div>
+      
+      <!-- 是否選項（當選擇適用時顯示） -->
+      <div id="yesNoSection25" style="display:none;">
+        <div class="options" id="yesNoOptions25">
+          <label><input type="radio" name="q25" value="是" onclick="toggleDetails(25, true)"> 是</label>
+          <label><input type="radio" name="q25" value="否" onclick="toggleDetails(25, false)"> 否</label>
+        </div>
+      </div>
+      <div id="yesDetails25" class="details" style="display:none;">
+        <p>潛在不法侵害風險類型選擇：
+          <label><input type="checkbox" name="risk25[]" value="職場暴力"> 職場暴力</label>
+          <label><input type="checkbox" name="risk25[]" value="職場霸凌"> 職場霸凌</label>
+          <label><input type="checkbox" name="risk25[]" value="就業歧視"> 就業歧視</label>
+          <label><input type="checkbox" name="risk25[]" value="性騷擾"> 性騷擾</label>
+          <label><input type="checkbox" name="risk25[]" value="跟蹤騷擾"> 跟蹤騷擾</label>
+        </p>
+        <p>→可能性：
+          <label><input type="radio" name="possibility25" value="可能"> 可能</label>
+          <label><input type="radio" name="possibility25" value="不太可能"> 不太可能</label>
+          <label><input type="radio" name="possibility25" value="極不可能"> 極不可能</label>
+        </p>
+        <p>→嚴重性：
+          <label><input type="radio" name="severity25" value="嚴重"> 嚴重</label>
+          <label><input type="radio" name="severity25" value="中度"> 中度</label>
+          <label><input type="radio" name="severity25" value="輕度"> 輕度</label>
+        </p>
+            <p><strong>→現有控制措施：</strong></p>
+            <p><em>工程控制：</em></p>
+            <label><input type="checkbox" name="control_eng25" value="安裝監視系統與強化照明設備">安裝監視系統與強化照明設備</label><br>
+            <label><input type="checkbox" name="control_eng25" value="設置專屬安全區，提供員工避難空間">設置專屬安全區，提供員工避難空間</label><br>
+            <label><input type="checkbox" name="control_eng25" value="在關鍵區域加裝門禁系統">在關鍵區域加裝門禁系統</label>
+
+            <p><em>管理控制：</em></p>
+            <label><input type="checkbox" name="control_man25" value="訂立明確的職場不法侵害防治政策">訂立明確的職場不法侵害防治政策</label><br>
+            <label><input type="checkbox" name="control_man25" value="進行定期風險評估與改善工作環境">進行定期風險評估與改善工作環境</label><br>
+            <label><input type="checkbox" name="control_man25" value="設立匿名檢舉管道，確保員工可安全反映問題">設立匿名檢舉管道，確保員工可安全反映問題</label>
+
+            <p><em>個人防護：</em></p>
+            <label><input type="checkbox" name="control_per25" value="提供全體員工自我防衛培訓">提供全體員工自我防衛培訓</label><br>
+            <label><input type="checkbox" name="control_per25" value="讓員工熟悉求助管道與法律保障">讓員工熟悉求助管道與法律保障</label><br>
+            <label><input type="checkbox" name="control_per25" value="建議員工結伴上下班以增加安全性">建議員工結伴上下班以增加安全性</label>
+
+            <p><strong>→應增加或修正措施：</strong></p>
+            <input type="text" name="suggestion25" placeholder="請填寫建議措施">
+          </div>
+      <div id="noDetails25" class="details" style="display:none;">
+        <p>現有控制措施：</p>
+        <p>
+          <label><input type="checkbox" name="control_eng25_no"> 工程控制：</label>
+          <input type="text" name="control_eng_detail25_no" placeholder="請填寫工程控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_man25_no"> 管理控制：</label>
+          <input type="text" name="control_man_detail25_no" placeholder="請填寫管理控制措施">
+        </p>
+        <p>
+          <label><input type="checkbox" name="control_per25_no"> 個人防護：</label>
+          <input type="text" name="control_per_detail25_no" placeholder="請填寫個人防護措施">
+        </p>
+        <p>→應增加或修正相關措施：
+          <input type="text" name="suggestion25_no" placeholder="請填寫建議措施">
+        </p>
+      </div>
+    </div>
+  </div>
+  </form>
+  
+<div class="pagination">
+      <button type="button" id="prevBtn" onclick="prevPage()">⬅️ 上一頁</button>
+      <button type="button" id="nextBtn" onclick="nextPage()">下一頁 ➡️</button>
+      <button type="submit" id="submitBtn" style="display: none;">📋 提交問卷</button>
+</div>
+  </div>
+</div>
+
+<script>
+// 更新按鈕顯示狀態
+function updateButtons() {
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const submitBtn = document.getElementById('submitBtn');
+  
+  // 更新上一頁按鈕
+  if (currentPage <= 1) {
+    prevBtn.style.display = 'none';
+  } else {
+    prevBtn.style.display = 'inline-block';
+  }
+  
+  // 更新下一頁和提交按鈕
+  if (currentPage >= totalPages) {
+    nextBtn.style.display = 'none';
+    submitBtn.style.display = 'inline-block';
+  } else {
+    nextBtn.style.display = 'inline-block';
+    submitBtn.style.display = 'none';
+  }
+}
+
+// 顯示/隱藏「是」填寫區塊，點選「否」時隱藏
+function toggleDetails(questionNum, show) {
+  var yesDiv = document.getElementById('yesDetails' + questionNum);
+  if (yesDiv) {
+    yesDiv.style.display = show ? 'block' : 'none';
+  }
+}
+
+function switchPage(newPage) {
+    document.getElementById('page' + currentPage).classList.remove('active-page');
+    document.getElementById('page' + newPage).classList.add('active-page');
+    currentPage = newPage;
+    
+    // 更新頁面狀態顯示
+    const pageCounter = document.getElementById('page-counter');
+    if (pageCounter) {
+      pageCounter.textContent = "第 " + currentPage + " 頁，共 " + totalPages + " 頁";
+    }
+    
+    // 更新按鈕狀態
+    updateButtons();
+  }
+
+  function prevPage() {
+    if (currentPage > 1) {
+      switchPage(currentPage - 1);
+    }
+  }
+
+  function nextPage() {
+    if (currentPage < totalPages) {
+      switchPage(currentPage + 1);
+    }
+  }
+
+// 頁面初始化
+window.addEventListener('DOMContentLoaded', () => {
+  switchPage(1);
+});
+
+// 綁定表單提交事件
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.querySelector('form') || document.body;
+  const submitBtn = document.getElementById('submitBtn');
+  
+  if (submitBtn) {
+    submitBtn.addEventListener('click', function(event) {
+      event.preventDefault(); // 防止預設提交行為
+      
+      // 收集表單資料
+      const formData = {};
+      const inputs = document.querySelectorAll('input, select, textarea');
+      inputs.forEach(input => {
+        if (input.type === 'checkbox' || input.type === 'radio') {
+          if (input.checked) {
+            if (formData[input.name]) {
+              if (Array.isArray(formData[input.name])) {
+                formData[input.name].push(input.value);
+              } else {
+                formData[input.name] = [formData[input.name], input.value];
+              }
+            } else {
+              formData[input.name] = input.value;
+            }
+          }
+        } else {
+          if (input.value) {
+            formData[input.name] = input.value;
+          }
+        }
+      });
+      
+      const WEB_APP_URL = '@https://script.google.com/macros/s/AKfycbxCn83ybe0rcBWYG_788dgQxYa_koZSr2tUWNGyEcTNVZ3qwZTj-I9Zkr3iPBEZMt0/exec ';
+
+      // 增加一個時間戳記
+      formData.timestamp = new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' });
+
+      // 使用 fetch 將資料發送到 Google Apps Script
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors', // 使用 no-cors 模式可以避免跨域問題
+        cache: 'no-cache',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData)
+      })
+      .then(response => {
+          console.log("資料發送成功");
+          // 移除加載狀態
+          document.body.classList.remove('loading');
+
+          // 顯示成功消息
+          const successMessage = document.createElement('div');
+          successMessage.className = 'success-message';
+          successMessage.innerHTML = '✅ 問卷已成功提交！感謝您的參與。';
+          document.querySelector('.form-content').prepend(successMessage);
+
+          console.log('表單資料:', formData);
+
+          // 3秒後重置表單
+          setTimeout(() => {
+            const inputs = document.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+              if (input.type === 'checkbox' || input.type === 'radio') {
+                input.checked = false;
+              } else {
+                input.value = '';
+              }
+            });
+            successMessage.remove();
+            // 改為呼叫 showPage 或 switchPage 來回到第一頁
+            if (typeof showPage === 'function') {
+              showPage(1);
+            } else if (typeof switchPage === 'function') {
+              switchPage(1);
+            }
+          }, 3000);
+      })
+      .catch(error => {
+          console.error('資料發送失敗:', error);
+          // 移除加載狀態
+          document.body.classList.remove('loading');
+
+          // 顯示錯誤訊息
+          alert('❌ 提交失敗，請檢查您的網路連線或聯繫管理員。');
+      });
+    });
+  }
+});
+</script>
+</body>
+</html>
