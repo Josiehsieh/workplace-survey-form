@@ -3911,60 +3911,80 @@ document.addEventListener('DOMContentLoaded', function() {
         }
       });
       
-      const WEB_APP_URL = '@https://script.google.com/macros/s/AKfycbxCn83ybe0rcBWYG_788dgQxYa_koZSr2tUWNGyEcTNVZ3qwZTj-I9Zkr3iPBEZMt0/exec ';
+      const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxo-sSJGczlAd56CCyGywscrEeUs-LzfAm3wJvi-FL74aZv-LAAgdyRDxFrttItWyk/exec';
 
       // 增加一個時間戳記
       formData.timestamp = new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' });
 
+      console.log('準備提交表單資料:', formData);
+
       // 使用 fetch 將資料發送到 Google Apps Script
       fetch(WEB_APP_URL, {
         method: 'POST',
-        mode: 'no-cors', // 使用 no-cors 模式可以避免跨域問題
-        cache: 'no-cache',
+        redirect: 'follow',
         headers: {
-          'Content-Type': 'application/json',
+          'Content-Type': 'text/plain',
         },
         body: JSON.stringify(formData)
       })
       .then(response => {
-          console.log("資料發送成功");
+          console.log("收到回應:", response);
+          return response.text();
+      })
+      .then(text => {
+          console.log("回應內容:", text);
+          
           // 移除加載狀態
           document.body.classList.remove('loading');
+          
+          // 嘗試解析回應
+          let result;
+          try {
+            result = JSON.parse(text);
+          } catch (e) {
+            console.warn('無法解析 JSON，使用純文本回應');
+            result = { status: 'success', message: text };
+          }
 
-          // 顯示成功消息
-          const successMessage = document.createElement('div');
-          successMessage.className = 'success-message';
-          successMessage.innerHTML = '✅ 問卷已成功提交！感謝您的參與。';
-          document.querySelector('.form-content').prepend(successMessage);
+          if (result.status === 'success' || text.includes('success')) {
+            // 顯示成功消息
+            const successMessage = document.createElement('div');
+            successMessage.className = 'success-message';
+            successMessage.innerHTML = `✅ 問卷已成功提交！${result.sheetName ? '<br>工作表名稱：' + result.sheetName : ''}<br>感謝您的參與。`;
+            successMessage.style.cssText = 'background: #4caf50; color: white; padding: 20px; border-radius: 8px; margin: 20px 0; text-align: center; font-size: 16px;';
+            document.querySelector('.form-content').prepend(successMessage);
 
-          console.log('表單資料:', formData);
+            console.log('表單資料已成功提交:', formData);
 
-          // 3秒後重置表單
-          setTimeout(() => {
-            const inputs = document.querySelectorAll('input, select, textarea');
-            inputs.forEach(input => {
-              if (input.type === 'checkbox' || input.type === 'radio') {
-                input.checked = false;
-              } else {
-                input.value = '';
+            // 3秒後重置表單
+            setTimeout(() => {
+              const inputs = document.querySelectorAll('input, select, textarea');
+              inputs.forEach(input => {
+                if (input.type === 'checkbox' || input.type === 'radio') {
+                  input.checked = false;
+                } else {
+                  input.value = '';
+                }
+              });
+              successMessage.remove();
+              // 改為呼叫 showPage 或 switchPage 來回到第一頁
+              if (typeof showPage === 'function') {
+                showPage(1);
+              } else if (typeof switchPage === 'function') {
+                switchPage(1);
               }
-            });
-            successMessage.remove();
-            // 改為呼叫 showPage 或 switchPage 來回到第一頁
-            if (typeof showPage === 'function') {
-              showPage(1);
-            } else if (typeof switchPage === 'function') {
-              switchPage(1);
-            }
-          }, 3000);
+            }, 3000);
+          } else {
+            throw new Error(result.message || '提交失敗');
+          }
       })
       .catch(error => {
           console.error('資料發送失敗:', error);
           // 移除加載狀態
           document.body.classList.remove('loading');
 
-          // 顯示錯誤訊息
-          alert('❌ 提交失敗，請檢查您的網路連線或聯繫管理員。');
+          // 顯示詳細錯誤訊息
+          alert(`❌ 提交失敗\n\n錯誤訊息：${error.message}\n\n請檢查：\n1. 網路連線是否正常\n2. Google Apps Script 是否已部署\n3. 權限設置是否正確\n\n如問題持續，請聯繫管理員。`);
       });
     });
   }
