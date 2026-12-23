@@ -210,6 +210,32 @@
       font-weight: 600;
     }
 
+    [data-required].unanswered::after {
+      content: '⚠ 此欄位為必填，請正確填寫';
+    }
+
+    .required-mark {
+      color: #dc3545;
+      font-weight: 700;
+    }
+
+    /* 基本資料的選項清單（公司、作業場所） */
+    .choice-list {
+      margin: 15px 0;
+      font-size: 1.05rem;
+      color: #2c3e50;
+    }
+
+    .choice-list label {
+      display: block;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    #workplaceOtherText:disabled {
+      display: none;
+    }
+
     /* 詳細信息區域 */
     .details {
       margin-top: 20px;
@@ -1725,16 +1751,12 @@
           }
         }
         
-        // 如果有公司參數，自動填入公司欄位
+        // 如果有公司參數，自動選取對應的公司選項
         if (company) {
-          setTimeout(() => {
-            const companyInput = document.querySelector('input[name="company"]');
-            if (companyInput) {
-              companyInput.value = decodeURIComponent(company);
-              companyInput.style.backgroundColor = '#e8f4f8';
-              companyInput.style.border = '2px solid #0066cc';
-            }
-          }, 100);
+          const companyName = decodeURIComponent(company);
+          document.querySelectorAll('input[name="company"]').forEach(radio => {
+            radio.checked = radio.value === companyName;
+          });
         }
       }
     }
@@ -1853,49 +1875,57 @@
   <div class="page active-page" id="page1">
     <div class="question-group">
       <h2>基本資料</h2>
-      <p>
-        <label>公司：
-          <input type="text" name="company" placeholder="請輸入公司名稱">
-        </label>
-      </p>
+      <div class="choice-list" data-required>
+        <div>公司：<span class="required-mark">*</span></div>
+        <label><input type="radio" name="company" value="香港商雅是達電子有限公司台灣分公司"> 香港商雅是達電子有限公司台灣分公司</label>
+        <label><input type="radio" name="company" value="台灣艾儀有限公司"> 台灣艾儀有限公司</label>
+        <label><input type="radio" name="company" value="遠雄房地產發展股份有限公司"> 遠雄房地產發展股份有限公司</label>
+        <label><input type="radio" name="company" value="遠創力行銷股份有限公司"> 遠創力行銷股份有限公司</label>
+        <label><input type="radio" name="company" value="詩特莉食品股份有限公司"> 詩特莉食品股份有限公司</label>
+        <label><input type="radio" name="company" value="艾波比股份有限公司"> 艾波比股份有限公司</label>
+        <label><input type="radio" name="company" value="佰龍機械廠股份有限公司"> 佰龍機械廠股份有限公司</label>
+        <label><input type="radio" name="company" value="兆赫電子股份有限公司"> 兆赫電子股份有限公司</label>
+      </div>
 
       <p>
         <label>部門：
           <input type="text" name="department" placeholder="請輸入部門">
         </label>
       </p>
-      <p>
-        <label>評估人員：
+      <p data-required>
+        <label>評估人員：<span class="required-mark">*</span>
           <input type="text" name="evaluator" placeholder="請輸入評估人員">
         </label>
       </p>
-      <p>
-        <label>評估日期：
+      <p data-required>
+        <label>評估日期：<span class="required-mark">*</span>
           <input type="date" name="evaluation_date">
         </label>
       </p>
-      <p>
-        <label>作業場所：
-          <input type="text" name="workplace" placeholder="請輸入作業場所">
-        </label>
-      </p>
-      <p>
+      <div class="choice-list" data-required>
+        <div>作業場所：<span class="required-mark">*</span></div>
+        <label><input type="checkbox" name="workplace" value="一般辦公室作業"> 一般辦公室作業</label>
+        <label><input type="checkbox" name="workplace" value="其他" id="workplaceOtherCheck" onchange="syncWorkplaceOther()"> 其他</label>
+        <input type="text" name="workplace_other" id="workplaceOtherText" placeholder="請填寫其他作業場所" aria-label="其他作業場所" disabled>
+      </div>
+      <!-- 審核人員、審核日期：隱藏不顯示 -->
+      <p hidden>
         <label>審核人員：
           <input type="text" name="reviewer" placeholder="請輸入審核人員">
         </label>
       </p>
-      <p>
+      <p hidden>
         <label>審核日期：
           <input type="date" name="review_date">
         </label>
       </p>
-      <p>
-        <label>作業場所工作型態：
+      <p data-required>
+        <label>作業場所工作型態：<span class="required-mark">*</span>
           <input type="text" name="workplace_type" placeholder="請輸入作業場所工作型態">
         </label>
       </p>
-      <p>
-        <label>作業人數：
+      <p data-required>
+        <label>作業人數：<span class="required-mark">*</span>
           <input type="number" name="num_workers" min="0" placeholder="請輸入作業人數">
         </label>
       </p>
@@ -3914,11 +3944,29 @@ function switchPage(newPage) {
     }
   }
 
-// 取得指定頁面中尚未作答的必答選擇題（回傳各題的選項容器）
+// 勾選「其他」作業場所時才開放填寫欄位
+function syncWorkplaceOther() {
+  const text = document.getElementById('workplaceOtherText');
+  text.disabled = !document.getElementById('workplaceOtherCheck').checked;
+  if (text.disabled) text.value = '';
+}
+
+// 必填欄位（data-required）是否未填或填寫不正確
+function isFieldMissing(group) {
+  const inputs = [...group.querySelectorAll('input:not(:disabled)')];
+  const isChoice = input => input.type === 'radio' || input.type === 'checkbox';
+  const choices = inputs.filter(isChoice);
+  if (choices.length > 0 && !choices.some(input => input.checked)) return true;
+  return inputs.some(input => !isChoice(input) && (!input.value.trim() || !input.checkValidity()));
+}
+
+// 取得指定頁面中尚未作答的必答項目（回傳各題的選項容器）
 function getUnanswered(pageNum) {
   const page = document.getElementById('page' + pageNum);
-  const first = page && page.querySelector('input[name^="applicability"]');
-  if (!first) return []; // 基本資料頁等沒有選擇題的頁面
+  if (!page) return [];
+
+  const first = page.querySelector('input[name^="applicability"]');
+  if (!first) return [...page.querySelectorAll('[data-required]')].filter(isFieldMissing); // 基本資料頁
 
   const n = first.name.replace('applicability', '');
   const valueOf = name => page.querySelector(`input[name="${name}"]:checked`)?.value;
@@ -3947,7 +3995,7 @@ function validatePage(pageNum) {
 }
 
 // 作答後移除未答提示
-document.addEventListener('change', event => {
+document.addEventListener('input', event => {
   const group = event.target.closest('.unanswered');
   if (group) group.classList.remove('unanswered');
 });
@@ -4002,6 +4050,12 @@ document.addEventListener('DOMContentLoaded', function() {
           }
         }
       });
+
+      // 將「其他」的填寫內容併入作業場所欄位，例如「一般辦公室作業、其他：倉庫」
+      formData.workplace = [].concat(formData.workplace || [])
+        .map(value => value === '其他' ? `其他：${formData.workplace_other.trim()}` : value)
+        .join('、');
+      delete formData.workplace_other;
       
       const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxo-sSJGczlAd56CCyGywscrEeUs-LzfAm3wJvi-FL74aZv-LAAgdyRDxFrttItWyk/exec';
 
@@ -4058,6 +4112,7 @@ document.addEventListener('DOMContentLoaded', function() {
                   input.value = '';
                 }
               });
+              syncWorkplaceOther();
               successMessage.remove();
               // 改為呼叫 showPage 或 switchPage 來回到第一頁
               if (typeof showPage === 'function') {
