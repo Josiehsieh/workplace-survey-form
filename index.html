@@ -464,6 +464,37 @@
       font-weight: 600;
     }
 
+    /* 提交成功畫面 */
+    .submitted-screen {
+      text-align: center;
+      padding: 40px 20px;
+      color: #2c3e50;
+    }
+
+    .submitted-icon {
+      font-size: 4rem;
+      line-height: 1.2;
+    }
+
+    .submitted-screen h2 {
+      color: #27ae60;
+      font-size: 1.8rem;
+      margin: 10px 0 20px;
+    }
+
+    .submitted-info {
+      margin: 20px auto;
+      padding: 15px 20px;
+      max-width: 480px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+
+    .submitted-notice {
+      color: #dc3545;
+      font-weight: 700;
+    }
+
     /* 進度指示器 */
     .progress-container {
       background: #e9ecef;
@@ -4023,9 +4054,47 @@ document.addEventListener('click', event => {
   }
 }, true);
 
+const RECEIPT_KEY = 'surveyReceipt' + location.search;
+
+// 提交期間鎖定按鈕，避免連按重複送出
+function setSubmitting(submitting) {
+  const submitBtn = document.getElementById('submitBtn');
+  submitBtn.disabled = submitting;
+  submitBtn.textContent = submitting ? '⏳ 提交中，請稍候…' : '📋 提交問卷';
+  document.getElementById('prevBtn').disabled = submitting;
+}
+
+// 以「提交成功」畫面取代整份表單
+function showSubmittedScreen({ company, time }) {
+  const screen = document.createElement('div');
+  screen.className = 'submitted-screen';
+  screen.setAttribute('role', 'status');
+  screen.innerHTML = `
+    <div class="submitted-icon">✅</div>
+    <h2>問卷提交成功</h2>
+    <p>感謝您的填寫，資料已經送出。</p>
+    <p class="submitted-info">公司：<strong></strong><br>提交時間：<span></span></p>
+    <p class="submitted-notice">請勿重複填寫，您可以直接關閉此頁面。</p>`;
+  screen.querySelector('strong').textContent = company;
+  screen.querySelector('span').textContent = time;
+  document.querySelector('.form-content').replaceChildren(screen);
+  window.scrollTo(0, 0);
+}
+
 // 頁面初始化
 window.addEventListener('DOMContentLoaded', () => {
   switchPage(1);
+
+  // 提交後重新整理或按上一頁返回時，仍顯示成功畫面；重新點開連結則可填寫新問卷
+  const navigation = performance.getEntriesByType('navigation')[0];
+  if (navigation && navigation.type !== 'navigate') {
+    try {
+      const receipt = JSON.parse(sessionStorage.getItem(RECEIPT_KEY));
+      if (receipt) showSubmittedScreen(receipt);
+    } catch (e) {
+      console.warn('無法讀取提交狀態:', e);
+    }
+  }
 });
 
 // 綁定表單提交事件
@@ -4073,6 +4142,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
       console.log('準備提交表單資料:', formData);
 
+      setSubmitting(true);
+
       // 使用 fetch 將資料發送到 Google Apps Script
       fetch(WEB_APP_URL, {
         method: 'POST',
@@ -4092,53 +4163,31 @@ document.addEventListener('DOMContentLoaded', function() {
           // 移除加載狀態
           document.body.classList.remove('loading');
           
-          // 嘗試解析回應
+          // 只有接收程式明確回覆成功才算成功，其他回應一律視為失敗
           let result;
           try {
             result = JSON.parse(text);
           } catch (e) {
-            console.warn('無法解析 JSON，使用純文本回應');
-            result = { status: 'success', message: text };
+            throw new Error('接收程式回應異常');
           }
-
-          if (result.status === 'success' || text.includes('success')) {
-            // 顯示成功消息
-            const successMessage = document.createElement('div');
-            successMessage.className = 'success-message';
-            successMessage.innerHTML = `✅ 問卷已成功提交！${result.sheetName ? '<br>工作表名稱：' + result.sheetName : ''}<br>感謝您的參與。`;
-            successMessage.style.cssText = 'background: #4caf50; color: white; padding: 20px; border-radius: 8px; margin: 20px 0; text-align: center; font-size: 16px;';
-            document.querySelector('.form-content').prepend(successMessage);
-
-            console.log('表單資料已成功提交:', formData);
-
-            // 3秒後重置表單
-            setTimeout(() => {
-              const inputs = document.querySelectorAll('input, select, textarea');
-              inputs.forEach(input => {
-                if (input.type === 'checkbox' || input.type === 'radio') {
-                  input.checked = false;
-                } else {
-                  input.value = '';
-                }
-              });
-              syncWorkplaceOther();
-              lockCompanyFromLink(); // 重置後恢復連結帶入的公司名稱
-              successMessage.remove();
-              // 改為呼叫 showPage 或 switchPage 來回到第一頁
-              if (typeof showPage === 'function') {
-                showPage(1);
-              } else if (typeof switchPage === 'function') {
-                switchPage(1);
-              }
-            }, 3000);
-          } else {
+          if (result.status !== 'success') {
             throw new Error(result.message || '提交失敗');
           }
+
+          console.log('表單資料已成功提交:', formData);
+          const receipt = { company: formData.company, time: formData.timestamp };
+          try {
+            sessionStorage.setItem(RECEIPT_KEY, JSON.stringify(receipt));
+          } catch (e) {
+            console.warn('無法記錄提交狀態:', e);
+          }
+          showSubmittedScreen(receipt);
       })
       .catch(error => {
           console.error('資料發送失敗:', error);
           // 移除加載狀態
           document.body.classList.remove('loading');
+          setSubmitting(false);
 
           // 顯示詳細錯誤訊息
           alert(`❌ 提交失敗\n\n錯誤訊息：${error.message}\n\n請檢查：\n1. 網路連線是否正常\n2. Google Apps Script 是否已部署\n3. 權限設置是否正確\n\n如問題持續，請聯繫管理員。`);
