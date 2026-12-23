@@ -1745,20 +1745,29 @@
         const title = document.querySelector('h1');
         if (title) {
           if (company) {
-            title.innerHTML = `📝 ${decodeURIComponent(company)} - 職場不法侵害風險評估問卷`;
+            title.textContent = `📝 ${company} - 職場不法侵害風險評估問卷`;
           } else {
             title.innerHTML = '📝 職場不法侵害風險評估問卷 - 填寫模式';
           }
         }
         
-        // 如果有公司參數，自動選取對應的公司選項
-        if (company) {
-          const companyName = decodeURIComponent(company);
-          document.querySelectorAll('input[name="company"]').forEach(radio => {
-            radio.checked = radio.value === companyName;
-          });
-        }
       }
+
+      lockCompanyFromLink();
+    }
+
+    // 連結帶有公司名稱時，以固定文字取代公司選項，填寫者無法修改
+    function lockCompanyFromLink() {
+      const company = (new URLSearchParams(window.location.search).get('company') || '').trim();
+      if (!company) return;
+
+      const name = document.createElement('strong');
+      name.textContent = company;
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'company';
+      input.value = company;
+      document.getElementById('companyGroup').replaceChildren('公司：', name, input);
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -1875,7 +1884,7 @@
   <div class="page active-page" id="page1">
     <div class="question-group">
       <h2>基本資料</h2>
-      <div class="choice-list" data-required>
+      <div class="choice-list" id="companyGroup" data-required>
         <div>公司：<span class="required-mark">*</span></div>
         <label><input type="radio" name="company" value="香港商雅是達電子有限公司台灣分公司"> 香港商雅是達電子有限公司台灣分公司</label>
         <label><input type="radio" name="company" value="台灣艾儀有限公司"> 台灣艾儀有限公司</label>
@@ -4113,6 +4122,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
               });
               syncWorkplaceOther();
+              lockCompanyFromLink(); // 重置後恢復連結帶入的公司名稱
               successMessage.remove();
               // 改為呼叫 showPage 或 switchPage 來回到第一頁
               if (typeof showPage === 'function') {
