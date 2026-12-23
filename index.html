@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>職場不法侵害風險評估問卷</title>
-  
+
   <!-- 添加 SQL.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/sql.js@1.8.0/dist/sql-wasm.js"></script>
-  
+
   <style>
     /* 基礎樣式重置 */
     * {
@@ -64,8 +65,15 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     /* 問題組樣式 */
@@ -101,8 +109,8 @@
     }
 
     /* 輸入框樣式 */
-    input[type="text"], 
-    input[type="date"], 
+    input[type="text"],
+    input[type="date"],
     input[type="number"] {
       padding: 12px 15px;
       margin-left: 8px;
@@ -114,8 +122,8 @@
       min-width: 200px;
     }
 
-    input[type="text"]:focus, 
-    input[type="date"]:focus, 
+    input[type="text"]:focus,
+    input[type="date"]:focus,
     input[type="number"]:focus {
       outline: none;
       border-color: #3498db;
@@ -174,11 +182,32 @@
     }
 
     /* 單選框和複選框樣式 */
-    input[type="radio"], 
+    input[type="radio"],
     input[type="checkbox"] {
       margin-right: 8px;
       transform: scale(1.2);
       accent-color: #3498db;
+    }
+
+    /* 隱藏「職場霸凌」勾選項目 */
+    label:has(> input[value="職場霸凌"]) {
+      display: none !important;
+    }
+
+    /* 必答題未作答提示 */
+    .unanswered {
+      outline: 2px solid #dc3545;
+      outline-offset: 4px;
+      border-radius: 6px;
+    }
+
+    .unanswered::after {
+      content: '⚠ 此題為必答，請選擇';
+      display: block;
+      margin-top: 8px;
+      color: #dc3545;
+      font-size: 0.95rem;
+      font-weight: 600;
     }
 
     /* 詳細信息區域 */
@@ -192,8 +221,15 @@
     }
 
     @keyframes slideDown {
-      from { opacity: 0; max-height: 0; }
-      to { opacity: 1; max-height: 1000px; }
+      from {
+        opacity: 0;
+        max-height: 0;
+      }
+
+      to {
+        opacity: 1;
+        max-height: 1000px;
+      }
     }
 
     .details p {
@@ -295,8 +331,8 @@
         font-size: 1.2rem;
       }
 
-      input[type="text"], 
-      input[type="date"], 
+      input[type="text"],
+      input[type="date"],
       input[type="number"] {
         min-width: 150px;
         display: block;
@@ -308,7 +344,7 @@
       .options label {
         display: block;
         margin: 10px 0;
-      padding: 12px;
+        padding: 12px;
         background: white;
         border-radius: 8px;
         border: 1px solid #dee2e6;
@@ -386,7 +422,9 @@
     }
 
     @keyframes spin {
-      to { transform: rotate(360deg); }
+      to {
+        transform: rotate(360deg);
+      }
     }
 
     /* 成功提示樣式 */
@@ -615,10 +653,10 @@
         const sqlPromise = initSqlJs({
           locateFile: file => `https://cdn.jsdelivr.net/npm/sql.js@1.8.0/dist/${file}`
         });
-        
+
         const SQL = await sqlPromise;
         db = new SQL.Database();
-        
+
         // 創建問卷數據表
         db.run(`
           CREATE TABLE IF NOT EXISTS survey_responses (
@@ -636,7 +674,7 @@
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
           )
         `);
-        
+
         // 創建問題回答表
         db.run(`
           CREATE TABLE IF NOT EXISTS question_answers (
@@ -654,26 +692,26 @@
             FOREIGN KEY (survey_id) REFERENCES survey_responses (id)
           )
         `);
-        
+
         console.log('數據庫初始化成功');
         updateDatabaseStats();
-        
+
       } catch (error) {
         console.error('數據庫初始化失敗:', error);
         alert('數據庫初始化失敗，請檢查網絡連接');
-             }
-     }
+      }
+    }
 
-     // 數據庫相關函數
+    // 數據庫相關函數
     async function initDatabase() {
       try {
         const sqlPromise = initSqlJs({
           locateFile: file => `https://cdn.jsdelivr.net/npm/sql.js@1.8.0/dist/${file}`
         });
-        
+
         const SQL = await sqlPromise;
         db = new SQL.Database();
-        
+
         // 創建問卷數據表
         db.run(`
           CREATE TABLE IF NOT EXISTS survey_responses (
@@ -691,7 +729,7 @@
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
           )
         `);
-        
+
         // 創建問題回答表
         db.run(`
           CREATE TABLE IF NOT EXISTS question_answers (
@@ -709,10 +747,10 @@
             FOREIGN KEY (survey_id) REFERENCES survey_responses (id)
           )
         `);
-        
+
         console.log('數據庫初始化成功');
         updateDatabaseStats();
-        
+
       } catch (error) {
         console.error('數據庫初始化失敗:', error);
         alert('數據庫初始化失敗，請檢查網絡連接');
@@ -746,7 +784,7 @@
           (company, department, evaluator, evaluation_date, workplace, reviewer, review_date, workplace_type, num_workers, response_data)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `);
-        
+
         stmt.run([
           basicInfo.company,
           basicInfo.department,
@@ -759,7 +797,7 @@
           basicInfo.num_workers,
           JSON.stringify(formData)
         ]);
-        
+
         const surveyId = db.exec("SELECT last_insert_rowid()")[0].values[0][0];
 
         // 保存問題回答
@@ -769,14 +807,14 @@
           const riskTypes = formData[`risk${i}[]`];
           const possibility = formData[`possibility${i}`];
           const severity = formData[`severity${i}`];
-          
+
           if (applicability || answer) {
             const answerStmt = db.prepare(`
               INSERT INTO question_answers 
               (survey_id, question_number, applicability, answer, risk_types, possibility, severity, control_measures, suggestions)
               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             `);
-            
+
             answerStmt.run([
               surveyId,
               i,
@@ -794,7 +832,7 @@
         console.log('問卷數據已保存到數據庫，ID:', surveyId);
         alert('✅ 問卷數據已成功保存到本地數據庫！');
         updateDatabaseStats();
-        
+
       } catch (error) {
         console.error('保存數據失敗:', error);
         alert('❌ 保存數據失敗: ' + error.message);
@@ -804,16 +842,16 @@
     // 查詢所有問卷記錄
     function getAllSurveys() {
       if (!db) return [];
-      
+
       try {
         const stmt = db.prepare("SELECT * FROM survey_responses ORDER BY created_at DESC");
         const result = [];
-        
+
         while (stmt.step()) {
           const row = stmt.getAsObject();
           result.push(row);
         }
-        
+
         return result;
       } catch (error) {
         console.error('查詢數據失敗:', error);
@@ -825,7 +863,7 @@
     function showDatabaseData() {
       const surveys = getAllSurveys();
       const dataDiv = document.getElementById('data-display');
-      
+
       if (surveys.length === 0) {
         dataDiv.innerHTML = '<p>目前沒有保存的問卷記錄</p>';
         return;
@@ -847,7 +885,7 @@
           </thead>
           <tbody>
       `;
-      
+
       surveys.forEach(survey => {
         html += `
           <tr>
@@ -864,7 +902,7 @@
           </tr>
         `;
       });
-      
+
       html += '</tbody></table>';
       dataDiv.innerHTML = html;
     }
@@ -872,7 +910,7 @@
     // 刪除特定問卷記錄
     function deleteSurvey(surveyId) {
       if (!db) return;
-      
+
       if (confirm('確定要刪除這條問卷記錄嗎？')) {
         try {
           db.run("DELETE FROM survey_responses WHERE id = ?", [surveyId]);
@@ -890,7 +928,7 @@
     // 清空所有數據
     function clearAllData() {
       if (!db) return;
-      
+
       if (confirm('確定要清空所有問卷數據嗎？此操作無法恢復！')) {
         try {
           db.run("DELETE FROM survey_responses");
@@ -908,7 +946,7 @@
     // 導出數據庫
     function exportDatabase() {
       if (!db) return;
-      
+
       try {
         const data = db.export();
         const blob = new Blob([data], { type: 'application/octet-stream' });
@@ -931,17 +969,17 @@
     function importDatabase(event) {
       const file = event.target.files[0];
       if (!file) return;
-      
+
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = function (e) {
         try {
           const arrayBuffer = e.target.result;
           const uInt8Array = new Uint8Array(arrayBuffer);
-          
+
           // 創建新的數據庫實例
           const SQL = window.SQL;
           db = new SQL.Database(uInt8Array);
-          
+
           alert('數據庫導入成功');
           showDatabaseData();
           updateDatabaseStats();
@@ -962,7 +1000,7 @@
       }
 
       let csv = 'ID,公司,部門,評估人員,評估日期,作業場所,審核人員,審核日期,作業場所工作型態,作業人數,創建時間\n';
-      
+
       surveys.forEach(survey => {
         csv += `${survey.id},"${survey.company}","${survey.department}","${survey.evaluator}","${survey.evaluation_date}","${survey.workplace}","${survey.reviewer}","${survey.review_date}","${survey.workplace_type}",${survey.num_workers},"${survey.created_at}"\n`;
       });
@@ -981,11 +1019,11 @@
     // 更新數據庫統計信息
     function updateDatabaseStats() {
       if (!db) return;
-      
+
       try {
         const totalRecords = db.exec("SELECT COUNT(*) as count FROM survey_responses")[0]?.values[0][0] || 0;
         const todayRecords = db.exec("SELECT COUNT(*) as count FROM survey_responses WHERE DATE(created_at) = DATE('now')")[0]?.values[0][0] || 0;
-        
+
         const statsDiv = document.getElementById('database-stats');
         if (statsDiv) {
           statsDiv.innerHTML = `
@@ -1029,7 +1067,7 @@
           (company, department, evaluator, evaluation_date, workplace, reviewer, review_date, workplace_type, num_workers, response_data)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `);
-        
+
         stmt.run([
           basicInfo.company,
           basicInfo.department,
@@ -1042,7 +1080,7 @@
           basicInfo.num_workers,
           JSON.stringify(formData)
         ]);
-        
+
         const surveyId = db.exec("SELECT last_insert_rowid()")[0].values[0][0];
 
         // 保存問題回答
@@ -1052,14 +1090,14 @@
           const riskTypes = formData[`risk${i}[]`];
           const possibility = formData[`possibility${i}`];
           const severity = formData[`severity${i}`];
-          
+
           if (applicability || answer) {
             const answerStmt = db.prepare(`
               INSERT INTO question_answers 
               (survey_id, question_number, applicability, answer, risk_types, possibility, severity, control_measures, suggestions)
               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             `);
-            
+
             answerStmt.run([
               surveyId,
               i,
@@ -1077,7 +1115,7 @@
         console.log('問卷數據已保存到數據庫，ID:', surveyId);
         alert('✅ 問卷數據已成功保存到本地數據庫！');
         updateDatabaseStats();
-        
+
       } catch (error) {
         console.error('保存數據失敗:', error);
         alert('❌ 保存數據失敗: ' + error.message);
@@ -1087,16 +1125,16 @@
     // 查詢所有問卷記錄
     function getAllSurveys() {
       if (!db) return [];
-      
+
       try {
         const stmt = db.prepare("SELECT * FROM survey_responses ORDER BY created_at DESC");
         const result = [];
-        
+
         while (stmt.step()) {
           const row = stmt.getAsObject();
           result.push(row);
         }
-        
+
         return result;
       } catch (error) {
         console.error('查詢數據失敗:', error);
@@ -1108,7 +1146,7 @@
     function showDatabaseData() {
       const surveys = getAllSurveys();
       const dataDiv = document.getElementById('data-display');
-      
+
       if (surveys.length === 0) {
         dataDiv.innerHTML = '<p>目前沒有保存的問卷記錄</p>';
         return;
@@ -1130,7 +1168,7 @@
           </thead>
           <tbody>
       `;
-      
+
       surveys.forEach(survey => {
         html += `
           <tr>
@@ -1147,7 +1185,7 @@
           </tr>
         `;
       });
-      
+
       html += '</tbody></table>';
       dataDiv.innerHTML = html;
     }
@@ -1155,7 +1193,7 @@
     // 刪除特定問卷記錄
     function deleteSurvey(surveyId) {
       if (!db) return;
-      
+
       if (confirm('確定要刪除這條問卷記錄嗎？')) {
         try {
           db.run("DELETE FROM survey_responses WHERE id = ?", [surveyId]);
@@ -1173,7 +1211,7 @@
     // 清空所有數據
     function clearAllData() {
       if (!db) return;
-      
+
       if (confirm('確定要清空所有問卷數據嗎？此操作無法恢復！')) {
         try {
           db.run("DELETE FROM survey_responses");
@@ -1191,7 +1229,7 @@
     // 導出數據庫
     function exportDatabase() {
       if (!db) return;
-      
+
       try {
         const data = db.export();
         const blob = new Blob([data], { type: 'application/octet-stream' });
@@ -1214,17 +1252,17 @@
     function importDatabase(event) {
       const file = event.target.files[0];
       if (!file) return;
-      
+
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = function (e) {
         try {
           const arrayBuffer = e.target.result;
           const uInt8Array = new Uint8Array(arrayBuffer);
-          
+
           // 創建新的數據庫實例
           const SQL = window.SQL;
           db = new SQL.Database(uInt8Array);
-          
+
           alert('數據庫導入成功');
           showDatabaseData();
           updateDatabaseStats();
@@ -1245,7 +1283,7 @@
       }
 
       let csv = 'ID,公司,部門,評估人員,評估日期,作業場所,審核人員,審核日期,作業場所工作型態,作業人數,創建時間\n';
-      
+
       surveys.forEach(survey => {
         csv += `${survey.id},"${survey.company}","${survey.department}","${survey.evaluator}","${survey.evaluation_date}","${survey.workplace}","${survey.reviewer}","${survey.review_date}","${survey.workplace_type}",${survey.num_workers},"${survey.created_at}"\n`;
       });
@@ -1264,7 +1302,7 @@
     // 更新數據庫統計信息
     function updateDatabaseStats() {
       if (!db) return;
-      
+
       try {
         const totalRecords = db.exec("SELECT COUNT(*) as count FROM survey_responses")[0]?.values[0][0] || 0;
         const todayRecords = db.exec("SELECT COUNT(*) as count FROM survey_responses WHERE DATE(created_at) = DATE('now')")[0]?.values[0][0] || 0;
@@ -1315,9 +1353,10 @@
         if (yesNoSection) {
           yesNoSection.style.display = 'none';
         }
-        // 自動跳到下一題
+        // 自動跳到下一題（若使用者已自行換頁則不再跳）
+        const fromPage = currentPage;
         setTimeout(() => {
-          nextPage();
+          if (currentPage === fromPage) nextPage();
         }, 500);
       }
     }
@@ -3870,9 +3909,62 @@ function switchPage(newPage) {
 
   function nextPage() {
     if (currentPage < totalPages) {
+      if (!validatePage(currentPage)) return;
       switchPage(currentPage + 1);
     }
   }
+
+// 取得指定頁面中尚未作答的必答選擇題（回傳各題的選項容器）
+function getUnanswered(pageNum) {
+  const page = document.getElementById('page' + pageNum);
+  const first = page && page.querySelector('input[name^="applicability"]');
+  if (!first) return []; // 基本資料頁等沒有選擇題的頁面
+
+  const n = first.name.replace('applicability', '');
+  const valueOf = name => page.querySelector(`input[name="${name}"]:checked`)?.value;
+
+  const required = ['applicability' + n];
+  if (valueOf('applicability' + n) === '適用') {
+    required.push('q' + n);
+    if (valueOf('q' + n) === '是') {
+      required.push(`risk${n}[]`, 'possibility' + n, 'severity' + n);
+    }
+  }
+
+  return required
+    .filter(name => !valueOf(name))
+    .map(name => page.querySelector(`input[name="${name}"]`).closest('label').parentElement);
+}
+
+// 檢查頁面必答題，未作答時標示並捲動到第一個未答處
+function validatePage(pageNum) {
+  const missing = getUnanswered(pageNum);
+  missing.forEach(el => el.classList.add('unanswered'));
+  if (missing.length > 0) {
+    missing[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  return missing.length === 0;
+}
+
+// 作答後移除未答提示
+document.addEventListener('change', event => {
+  const group = event.target.closest('.unanswered');
+  if (group) group.classList.remove('unanswered');
+});
+
+// 提交前檢查所有頁面；有漏答時跳到該頁並攔截提交（capture 階段，先於其他提交處理執行）
+document.addEventListener('click', event => {
+  if (!event.target.closest('#submitBtn')) return;
+  for (let p = 1; p <= totalPages; p++) {
+    if (getUnanswered(p).length > 0) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (p !== currentPage) switchPage(p);
+      validatePage(p);
+      return;
+    }
+  }
+}, true);
 
 // 頁面初始化
 window.addEventListener('DOMContentLoaded', () => {
